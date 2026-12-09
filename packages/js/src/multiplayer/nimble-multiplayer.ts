@@ -4,7 +4,7 @@
 import { createNimble, type Nimble } from "./nimble.ts";
 
 // The protocol pieces a game may use, re-exported as they are; nothing of tickets, seats or manifests.
-export { ERROR_CODES, LIMITS, PROTOCOL_VERSION, SUPPORTED_PROTOCOLS } from "../protocol/constants.ts";
+export { ERROR_CODES, LIMITS, PROTOCOL_VERSION, SPECTATOR_ACTIONS, SUPPORTED_PROTOCOLS } from "../protocol/constants.ts";
 export { chunkSocialPayload, validateControl } from "../protocol/control.ts";
 export { closeReason, decodeAcks, decodeBatch, decodeFrame, decodeText, encodeAcks, encodeBatch, encodeFrame } from "../protocol/frames.ts";
 export { NFixed } from "../protocol/nfixed.ts";
@@ -18,7 +18,7 @@ export { createNimble, SDK_VERSION } from "./nimble.ts";
 export type {
   ChatMessage, ConnectionState, KickOptions, LeftPlayer, LobbyStatus, MatchEvent, MatchResult, MpEvents, MpHost, MpLaunch, MpMode, MpPlayer, MpRoom, MpSession,
   MpUnavailableReason, Nimble, NimbleOptions, Player, PlayerStatus, Readiness, ReportReason, RoomAccess, RoomEvent, RoomEvents, RoomInfo, RoomMeta, RoomSummary,
-  RoomServer, ServerMigration, ServerSummary, Snapshot, SoloEvent, Standing,
+  RoomServer, ServerMigration, ServerSummary, Snapshot, SoloEvent, SpectatorAction, Standing,
 } from "./nimble.ts";
 export { createMovementModel, NetPredictor } from "./predictor.ts";
 export { TimeSync } from "./time.ts";

@@ -33,6 +33,7 @@ namespace NimbleFox.Multiplayer
         internal static Action<ChatMessage> chat;
         internal static Action<bool> paused;
         internal static Action<int> spectators;
+        internal static Action<SpectatorAction> action;
         internal static Action<ServerSaved> saved;
         internal static Action<ServerUpdating> updating;
         internal static Action<ServerMigration> migrate;
@@ -63,6 +64,8 @@ namespace NimbleFox.Multiplayer
         public static event Action<ChatMessage> OnChat { add => chat += value; remove => chat -= value; }
         public static event Action<bool> OnPaused { add => paused += value; remove => paused -= value; }
         public static event Action<int> OnSpectators { add => spectators += value; remove => spectators -= value; }
+        /// <summary>the host's game gets each spectator's action.</summary>
+        public static event Action<SpectatorAction> OnAction { add => action += value; remove => action -= value; }
         /// <summary>A persistent server saved its world.</summary>
         public static event Action<ServerSaved> OnSaved { add => saved += value; remove => saved -= value; }
         /// <summary>A new version was published: the server closes ("updated") soon.</summary>
@@ -118,6 +121,21 @@ namespace NimbleFox.Multiplayer
         public static SendResult Send(string type, object data, SendTo to = SendTo.Others, string playerId = null) => C.Send(type, data, to, playerId);
 
         public static void Emote(string id) => C.Emote(id);
+
+        /// <summary>a spectator's action for the room's host, where the mode takes them: at most
+        /// <see cref="NetLimits.SpectatorActionMaxBytes"/> of JSON, one per <see cref="NetLimits.SpectatorActionIntervalMs"/>.
+        /// Checked here first; nothing is sent on a refusal.</summary>
+        public static SendResult SendAction(string type, object data) => C.SendAction(type, data);
+
+        /// <summary>the host mutes a spectator by its tag (an action's <c>From</c>): true when the room did,
+        /// false for a tag it has no spectator for.</summary>
+        public static Task<bool> MuteSpectatorAsync(string id) => C.Moderate("mute", id);
+
+        /// <summary>the host lets a muted spectator act again.</summary>
+        public static Task<bool> UnmuteSpectatorAsync(string id) => C.Moderate("unmute", id);
+
+        /// <summary>the host drops a spectator from the room for the room's life.</summary>
+        public static Task<bool> DropSpectatorAsync(string id) => C.Moderate("drop", id);
 
         /// <summary>
         /// Ends the match with its result: one <c>nf:room:result</c> with the standings for every player (the winner
@@ -219,6 +237,11 @@ namespace NimbleFox.Multiplayer
         internal object privateState;
         internal ServerState server;
         readonly Dictionary<string, (Action<bool> done, int epoch)> applied = new Dictionary<string, (Action<bool>, int)>();
+        /// <summary>the host's moderation calls waiting for the room's answer, with the connection epoch each went out on.</summary>
+        readonly Dictionary<string, (TaskCompletionSource<bool> task, int epoch)> moderations = new Dictionary<string, (TaskCompletionSource<bool>, int)>();
+        /// <summary>when this spectator last posted an action; the SDK keeps exactly 5 s from it.</summary>
+        double lastActionAt = double.NegativeInfinity;
+        static readonly System.Text.RegularExpressions.Regex Tag = new System.Text.RegularExpressions.Regex(@"^[a-z2-7]{16}\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
         double? tokens;
         double refilledAt, rateRaisedAt = double.NegativeInfinity;
@@ -253,6 +276,14 @@ namespace NimbleFox.Multiplayer
                     return;
                 case "nf:room:applied":
                 {
+                    if (Get(msg, "requestId") is string mid && moderations.TryGetValue(mid, out var moderation))
+                    {
+                        moderations.Remove(mid);
+                        if (Get(msg, "ok") is bool done && done) moderation.task.TrySetResult(true);
+                        else if (Str(msg, "code") == "unknown_spectator") moderation.task.TrySetResult(false);
+                        else moderation.task.TrySetException(new NimbleException("BAD_REQUEST", Str(msg, "code")));
+                        return;
+                    }
                     if (!(Get(msg, "requestId") is string id) || !applied.TryGetValue(id, out var pending)) return;
                     applied.Remove(id);
                     pending.done(Get(msg, "ok") is bool ok && ok);
@@ -273,6 +304,13 @@ namespace NimbleFox.Multiplayer
                 case "nf:room:error":
                 {
                     if (!(Str(msg, "code") is string code)) return;
+                    // a refusal answering a moderation call rejects it, and is no error event.
+                    if (Get(msg, "requestId") is string mid && moderations.TryGetValue(mid, out var moderation))
+                    {
+                        moderations.Remove(mid);
+                        moderation.task.TrySetException(new NimbleException(code, Str(msg, "message"), Get(msg, "retryAfterMs") as double?));
+                        return;
+                    }
                     // An error answering a setSharedIf settles it.
                     if (Get(msg, "requestId") is string id && applied.TryGetValue(id, out var pending))
                     {
@@ -308,6 +346,10 @@ namespace NimbleFox.Multiplayer
                     return;
                 case "nf:room:spectators":
                     Raise(Room.spectators, Int(msg, "count"));
+                    return;
+                case "nf:room:spectatorAction":
+                    if (!(Str(msg, "from") is string tag) || !(Str(msg, "event") is string kind)) return;
+                    Raise(Room.action, new SpectatorAction { From = tag, Type = kind, Data = Get(msg, "data") });
                     return;
                 case "nf:room:server":
                     switch (Str(msg, "event"))
@@ -439,6 +481,8 @@ namespace NimbleFox.Multiplayer
                 readyOf[pid] = Get(c, "ready") is bool r && r;
             }
             info = new RoomInfo { RoomId = roomId, ModeId = Str(room, "mode"), Region = Str(room, "region"), Rejoined = !first };
+            if (Get(room, "spectatorActions") is IDictionary<string, object> limits)
+                info.SpectatorActions = new SpectatorActionLimits { MaxBytes = Int(limits, "maxBytes"), IntervalMs = Int(limits, "intervalMs") };
             server = null;
             if (Get(msg, "server") is IDictionary<string, object> srv && Str(srv, "id") is string serverId)
             {
@@ -478,6 +522,13 @@ namespace NimbleFox.Multiplayer
                     if (kv.Value.epoch >= epoch) continue;
                     applied.Remove(kv.Key);
                     kv.Value.done(false);
+                }
+                // A moderation call sent on the lost connection is never answered now: it faults, it doesn't hang.
+                foreach (var kv in new List<KeyValuePair<string, (TaskCompletionSource<bool> task, int epoch)>>(moderations))
+                {
+                    if (kv.Value.epoch >= epoch) continue;
+                    moderations.Remove(kv.Key);
+                    kv.Value.task.TrySetException(new NimbleException("NETWORK", "The connection was lost before the room answered."));
                 }
             }
             if (first)
@@ -615,7 +666,15 @@ namespace NimbleFox.Multiplayer
             mpRoom = null;
             server = null;
             SettleApplied();
+            DropModerations();
             Raise(Room.closed, reason);
+        }
+
+        void DropModerations()
+        {
+            var all = new List<(TaskCompletionSource<bool> task, int epoch)>(moderations.Values);
+            moderations.Clear();
+            foreach (var m in all) m.task.TrySetException(new NimbleException("NOT_IN_ROOM", "Not in a room."));
         }
 
         void SettleApplied()
@@ -629,6 +688,8 @@ namespace NimbleFox.Multiplayer
         void ResetRoom()
         {
             SettleApplied();
+            DropModerations();
+            lastActionAt = double.NegativeInfinity;
             if (mineTimer != null) mineTimer.Cancelled = true;
             mineTimer = null;
             mine = null;
@@ -768,6 +829,40 @@ namespace NimbleFox.Multiplayer
                 Later(0, () => Raise(Room.evt, e));
             }
             return new SendResult { Ok = true };
+        }
+
+        internal SendResult SendAction(string type, object data)
+        {
+            if (!inRoom || me == null) return new SendResult { Code = "NOT_IN_ROOM" };
+            var limits = info?.SpectatorActions;
+            if (limits == null || !me.IsSpectator) return new SendResult { Code = "NOT_ALLOWED" };
+            if (!Copy(data, out var copy)) return new SendResult { Code = "BAD_REQUEST" };
+            var msg = new Dictionary<string, object> { ["type"] = "nf:room:spectatorAction", ["event"] = type, ["data"] = copy };
+            if (type == null || !MpArgs.Event.IsMatch(type) || !Fits(msg)) return new SendResult { Code = "BAD_REQUEST" };
+            if (Encoding.UTF8.GetByteCount(Json(copy)) > limits.MaxBytes) return new SendResult { Code = "TOO_LARGE" };
+            var wait = lastActionAt + limits.IntervalMs - Now;
+            if (wait > 0) return new SendResult { Code = "RATE_LIMITED", RetryAfterMs = (int)Math.Ceiling(wait) };
+            if (!Allow()) return new SendResult { Code = "RATE_LIMITED" };
+            if (!PostRoom(msg)) return new SendResult { Code = "NETWORK" };
+            lastActionAt = Now;
+            return new SendResult { Ok = true };
+        }
+
+        internal Task<bool> Moderate(string op, string id)
+        {
+            if (!inRoom || me == null) return Task.FromException<bool>(new NimbleException("NOT_IN_ROOM", "Not in a room."));
+            if (info?.SpectatorActions == null) return Task.FromException<bool>(new NimbleException("NOT_ALLOWED", "This room takes no spectator actions."));
+            if (me.Id != hostPid) return Task.FromException<bool>(new NimbleException("HOST_ONLY", "Only the room's host moderates spectators."));
+            if (id == null || !Tag.IsMatch(id)) return Task.FromException<bool>(new NimbleException("BAD_REQUEST", op + "Spectator: not a spectator's id"));
+            var requestId = NewId();
+            var tcs = new TaskCompletionSource<bool>();
+            moderations[requestId] = (tcs, epoch);
+            if (!PostRoom(new Dictionary<string, object> { ["type"] = "nf:room:spectatorModerate", ["sid"] = id, ["op"] = op, ["requestId"] = requestId }))
+            {
+                moderations.Remove(requestId);
+                tcs.TrySetException(new NimbleException("NETWORK"));
+            }
+            return tcs.Task;
         }
 
         internal void Emote(string id)

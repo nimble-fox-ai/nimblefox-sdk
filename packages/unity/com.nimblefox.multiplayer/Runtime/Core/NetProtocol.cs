@@ -72,6 +72,11 @@ namespace NimbleFox.Multiplayer
         public const int SnapshotMaxBytes = 262144;
         public const int MaxMessagesPerSecond = 60;
         public const int MaxInputHz = 60;
+        /// <summary>The protocol's SPECTATOR_ACTIONS: one action's JSON, how often one spectator may act, and
+        /// the most spectators an action mode may have.</summary>
+        public const int SpectatorActionMaxBytes = 256;
+        public const int SpectatorActionIntervalMs = 5000;
+        public const int MaxActionSpectators = 120;
         public const int BackpressureUnreliableBytes = 65536;
         public const int BackpressureReliableBytes = 262144;
         public const int OutboundQueueBytes = 262144;
@@ -162,7 +167,7 @@ namespace NimbleFox.Multiplayer
             int flags = (frame.Reliable ? FlagReliable : 0) | (frame.LatestWins ? FlagLatestWins : 0) | (frame.Compressed ? FlagCompressed : 0)
                 | (frame.Json ? FlagJson : 0);
             string refusal = Refusal(frame.Kind, flags, frame.Channel, frame.Seq, frame.Payload.Length, direction, NetLimits.MaxMessageBytes);
-            if (refusal != null) throw new ArgumentException(refusal + ": the frame breaks the frame header's rules", nameof(frame));
+            if (refusal != null) throw new ArgumentException(refusal + ": the frame breaks the wire protocol's frame rules", nameof(frame));
 
             int header = down ? DownHeaderBytes : UpHeaderBytes;
             var bytes = new byte[header + frame.Payload.Length];

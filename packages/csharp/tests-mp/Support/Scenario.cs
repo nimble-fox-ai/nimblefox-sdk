@@ -168,6 +168,7 @@ namespace NimbleFox.Multiplayer.Tests
                         Meta = map(a[0], "meta"),
                     }), true);
                 case "mp.joinRoom": return (Mp.JoinRoomAsync(a[0].GetString()), true);
+                case "mp.watchRoom": return (Mp.WatchRoomAsync(a[0].GetString()), true);
                 case "mp.quickPlay": return (Mp.QuickPlayAsync(str(a[0], "mode"), map(a[0], "where")), true);
                 case "mp.listRooms":
                     return (a.Length == 0 ? Mp.ListRoomsAsync() : Mp.ListRoomsAsync(new ListRooms { Mode = str(a[0], "mode"), Where = map(a[0], "where"), Limit = num(a[0], "limit") }), true);

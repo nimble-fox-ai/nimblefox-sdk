@@ -2,7 +2,7 @@
 // SDK 2.0's `nf:mp:*` messages in both directions, the shell's request check (parseMpRequest), the error message, and
 // social payload chunking. Codes that depend on parent or host state (NOT_IN_ROOM, RATE_LIMITED, HOST_ONLY,
 // ROOM_*, …) are not produced here.
-import { ERROR_CODES, LIMITS, PROTOCOL_VERSION, SUPPORTED_PROTOCOLS } from "./constants.ts";
+import { ERROR_CODES, LIMITS, PROTOCOL_VERSION, SPECTATOR_ACTIONS, SUPPORTED_PROTOCOLS } from "./constants.ts";
 import type { Direction, Refusal } from "./frames.ts";
 import { charLength, isArrayBuffer, isFiniteNumber, isId, isInt, isObject, isPid, isPlainObject, PROTO_KEYS } from "./util.ts";
 
@@ -106,8 +106,11 @@ const roomTime = int(0, Number.MAX_SAFE_INTEGER);
 /** A mode's player bounds (the manifest's rule). */
 const players = int(1, 10000);
 const timerName = (v: unknown) => typeof v === "string" && EVENT_RE.test(v);
-/** A room's live spectators (cap). */
-const spectatorCount = int(0, 50);
+/** A room's live spectators (the cap; an action mode's is higher). */
+const spectatorCount = int(0, SPECTATOR_ACTIONS.maxSpectators);
+/** A spectator's room-scoped tag, what the host sees instead of its pid. */
+const SPECTATOR_TAG_RE = /^[a-z2-7]{16}$/;
+const spectatorTag = (v: unknown) => typeof v === "string" && SPECTATOR_TAG_RE.test(v);
 /** A match's results hold at most a player each of 64 (the manifest's teams bound). */
 const MAX_RESULTS = 64;
 /** One player's place in a match's results; an entry's unknown fields are ignored, as in other nested shapes. */
@@ -127,7 +130,21 @@ const DOWN_SERVER: Record<string, Fields> = {
   saved: { at: req(roomTime) },
   updating: { inMs: req(int(0)) },
   migrate: { from: req(stateVersion), to: req(stateVersion), shared: req(safeKeys), mine: req(safeKeys) },
+  // The world rests at endsAt (the server's ms) for its owner's world-hours; it saves first.
+  world_ending: { endsAt: req(roomTime), reason: req(id) },
+  // The end of endsAt was called off (the owner paid): the world stays.
+  world_ending_cancelled: { endsAt: req(roomTime) },
 };
+
+/** A world host's `{type: "world_ending", endsAt, reason}` notice or its
+ *  `{type: "world_ending_cancelled", endsAt}` (host/world-rooms.ts) as the down `nf:room:server` its players are given,
+ *  or undefined for anything else. */
+export function worldEndingNotice(msg: unknown, protocol: number): Record<string, unknown> | undefined {
+  if (!isPlainObject(msg)) return undefined;
+  if (msg.type === "world_ending") return { type: "nf:room:server", protocol, event: "world_ending", endsAt: msg.endsAt, reason: msg.reason };
+  if (msg.type === "world_ending_cancelled") return { type: "nf:room:server", protocol, event: "world_ending_cancelled", endsAt: msg.endsAt };
+  return undefined;
+}
 /** A migrate decision carries a whole world, the relay's 30 KiB shared cap plus room for its keys; past the
  *  room's caps it is the room's STATE_FULL, not TOO_LARGE. Every other message keeps maxMessageBytes. */
 export const SERVER_DECIDE_MAX_BYTES = 32 * 1024;
@@ -155,6 +172,9 @@ const UP: Record<string, Fields> = {
   "nf:room:timer": { name: req(timerName), seconds: req((v) => isFiniteNumber(v) && v > 0 && v <= 86400) },
   "nf:room:checksum": { frame: req(u32), value: req(u32) },
   "nf:room:send": { event: req((v) => typeof v === "string" && EVENT_RE.test(v)), data: req(any), to: opt(arrayOf(pid)) },
+  // a spectator's action for the host, and the host's say over a spectator (by its tag).
+  "nf:room:spectatorAction": { event: req((v) => typeof v === "string" && EVENT_RE.test(v)), data: req(any) },
+  "nf:room:spectatorModerate": { sid: req(spectatorTag), op: req(oneOf("mute", "unmute", "drop")) },
   "nf:room:emote": { id: req(id) },
   "nf:room:result": { standings: req(arrayOf(shape({ pid: req(pid), rank: req(int(1)), score: opt(finite) }))) },
   "nf:room:ticket": {},
@@ -178,7 +198,8 @@ const UP: Record<string, Fields> = {
   "nf:social:chunk": { index: req(int(0)), last: req(bool), bytes: req(isArrayBuffer) },
 };
 
-const LEFT_REASONS = ["left", "kicked", "room-closed", "host-left", "banned", "disabled", "budget", "maintenance", "version-mismatch", "error", "updated"];
+// world_resting: a world's end at its owner's world-hours cap, the host's close 4000 `world_resting`.
+const LEFT_REASONS = ["left", "kicked", "room-closed", "host-left", "banned", "disabled", "budget", "maintenance", "version-mismatch", "error", "updated", "world_resting"];
 
 /** Down: server → parent → game. */
 const DOWN: Record<string, Fields> = {
@@ -190,7 +211,10 @@ const DOWN: Record<string, Fields> = {
   },
   "nf:room:status": { state: req(oneOf("idle", "lobby", "matching", "waiting", "connecting", "joined", "reconnecting", "ended")), detail: opt(plainObject) },
   "nf:room:joined": {
-    room: req(shape({ id: req(id), mode: req(id), region: req(id), spectator: req(bool), tier: opt(int(0)), hostPid: opt(pid) })),
+    room: req(shape({
+      id: req(id), mode: req(id), region: req(id), spectator: req(bool), tier: opt(int(0)), hostPid: opt(pid),
+      spectatorActions: opt(shape({ maxBytes: req(positive), intervalMs: req(positive) })),
+    })),
     you: req(shape({ pid: req(pid), seat: req(int(0)), team: opt((v) => isInt(v, 0) || isId(v)) })),
     players: req(arrayOf(playerCard)),
     serverTime: req(finite),
@@ -203,7 +227,7 @@ const DOWN: Record<string, Fields> = {
     server: opt(serverInfo),
   },
   // what a persistent server tells its players; the event's fields are checked in checkControl.
-  "nf:room:server": { event: req(oneOf("saved", "updating", "migrate")) },
+  "nf:room:server": { event: req(oneOf("saved", "updating", "migrate", "world_ending", "world_ending_cancelled")) },
   // relay vocabulary; state's fields depend on its scope (DOWN_STATE).
   "nf:room:state": { scope: req(oneOf("shared", "player", "private")) },
   "nf:room:applied": { ok: req(bool), code: opt(id), revs: opt(revs) },
@@ -225,6 +249,7 @@ const DOWN: Record<string, Fields> = {
     watching: opt(spectatorCount),
   },
   "nf:room:message": { from: req((v) => v === "server" || isPid(v)), event: req((v) => typeof v === "string" && EVENT_RE.test(v)), data: req(any) },
+  "nf:room:spectatorAction": { from: req(spectatorTag), event: req((v) => typeof v === "string" && EVENT_RE.test(v)), data: req(any) },
   "nf:room:chat": { from: req(pid), kind: req(oneOf("emote", "phrase", "text")), id: opt(id), text: opt(string) },
   "nf:room:visibility": { visible: req(bool) },
   "nf:room:overlay": { open: req(bool) },
@@ -259,13 +284,16 @@ const DOWN_STATE: Record<string, Fields> = {
 export const MP_OPS = [
   "init", "createRoom", "joinRoom", "listRooms", "quickPlay", "listServers", "joinServer", "setMeta", "setAccess",
   "copyInvite", "shareInvite", "setReady", "start", "playAgain", "kick", "report", "block", "unblock", "count",
-  "serverDecide",
+  "serverDecide", "watchRoom",
 ] as const;
 export type MpOp = (typeof MP_OPS)[number];
 
 /** A room code as the site reads it: 4–6 of these, either case (upper case on the wire). */
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_CODE_RE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{4,6}$`, "i");
+/** A typed room code as joinRoom asks for it: spaces (around and inside) and dashes dropped, upper case. The C# SDK's
+ *  MpArgs does the same (mp.jsonl M..0157). Whether it is then a code is ROOM_CODE_RE's check. */
+export const normalizeRoomCode = (code: string): string => code.replace(/[\s-]+/g, "").toUpperCase();
 /** A report's reasons: exactly the web's. Reports take no note. */
 export const REPORT_REASONS = ["harassment", "hateful", "sexual", "violent", "cheating", "inappropriate-name", "underage", "spam", "other"] as const;
 /** Kick's bans: who may ban, and for how long, is the server's check. */
@@ -287,7 +315,9 @@ const access = oneOf("private", "public");
 const MP_ARGS: Record<MpOp, Fields> = {
   init: {},
   createRoom: { mode: req(id), access: opt(access), maxPlayers: opt(int(1, MAX_PLAYERS)), meta: opt(flatMeta) },
-  joinRoom: { code: req((v) => typeof v === "string" && ROOM_CODE_RE.test(v)) },
+  joinRoom: { code: req((v) => typeof v === "string" && ROOM_CODE_RE.test(normalizeRoomCode(v))) },
+  // a viewer's code is taken as a player's.
+  watchRoom: { code: req((v) => typeof v === "string" && ROOM_CODE_RE.test(normalizeRoomCode(v))) },
   listRooms: { mode: opt(id), where: opt(flatMeta), limit: opt(int(1, MAX_LIST)) },
   quickPlay: { mode: req(id), where: opt(flatMeta) },
   listServers: {},
@@ -338,7 +368,7 @@ export function parseMpRequest(data: unknown, options: { protocol?: number } = {
     if (op === "serverDecide" && raw.shared !== undefined && raw.decision !== "keep") return bad;
     const args: Record<string, unknown> = {};
     for (const k of presentKeys(raw)) args[k] = raw[k];
-    if (op === "joinRoom") args.code = (args.code as string).toUpperCase();
+    if (op === "joinRoom" || op === "watchRoom") args.code = normalizeRoomCode(args.code as string);
     return { id: reqId, op: op as MpOp, args };
   } catch {
     return undefined;
@@ -549,7 +579,7 @@ function checkControl(msg: unknown, options: { direction: Direction; protocol?: 
   const json =
     options.direction !== "up"
       ? undefined
-      : type === "nf:room:send"
+      : type === "nf:room:send" || type === "nf:room:spectatorAction"
         ? { value: msg.data, cap: max, what: "data" }
         : type === "nf:room:state"
           ? { value: msg.patch, cap: max, what: "patch" }
@@ -576,7 +606,7 @@ function checkControl(msg: unknown, options: { direction: Direction; protocol?: 
 
 /** What is wrong with a down match's `watching` or `results`, naming the field, or undefined. */
 function matchProblem(msg: Record<string, unknown>): string | undefined {
-  if (msg.watching !== undefined && !spectatorCount(msg.watching)) return "watching is not 0 to 50";
+  if (msg.watching !== undefined && !spectatorCount(msg.watching)) return `watching is not 0 to ${SPECTATOR_ACTIONS.maxSpectators}`;
   const results = msg.results;
   if (results === undefined) return undefined;
   if (msg.phase !== "over") return "results go with over and only there";

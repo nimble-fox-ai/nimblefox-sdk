@@ -5,7 +5,7 @@
 // validateControl; every one it receives goes through it and is dropped (and counted) unless accepted. Received
 // messages wait in an inbox until `pump()`, which raises their events in arrival order.
 import { ERROR_CODES, LIMITS, PROTOCOL_VERSION } from "../protocol/constants.ts";
-import { parseMpRequest, validateControl, type MpOp, type REPORT_REASONS } from "../protocol/control.ts";
+import { parseMpRequest, validateControl, worldEndingNotice, type MpOp, type REPORT_REASONS } from "../protocol/control.ts";
 import { closeReason, decodeBatch, decodeFrame, decodeText, encodeAcks, encodeBatch, encodeFrame, SERVER_SLOT, type Frame } from "../protocol/frames.ts";
 import { decodeFramePayload, encodeInputPayload, type Baseline } from "../protocol/payload.ts";
 import { parseSchema, type Schema } from "../protocol/schema.ts";
@@ -41,7 +41,16 @@ export type Player = { id: string; name: string; color: number; seat: number; is
 export type LeftPlayer = Omit<Player, "status"> & { status: "left" };
 /** `ready`'s info. On a persistent server: its id, and `mineVersion` when this player's saved state is of an
  *  older `stateVersion`, for the game to keep or reset as it decides for the world. */
-export type RoomInfo = { roomId: string; modeId: string; region: string; rejoined: boolean; server?: string; mineVersion?: { from: number; to: number } };
+export type RoomInfo = {
+  roomId: string;
+  modeId: string;
+  region: string;
+  rejoined: boolean;
+  server?: string;
+  mineVersion?: { from: number; to: number };
+  /**: the room takes spectators' actions, at most `maxBytes` of JSON each, one per `intervalMs` per spectator. */
+  spectatorActions?: { maxBytes: number; intervalMs: number };
+};
 /** room.endMatch's result: the winner's player id, and scores by player id. */
 export type MatchResult = { winner?: string; scores?: Record<string, number> };
 /** A player's place in a match the room ended (results). */
@@ -52,6 +61,8 @@ type Msg = Record<string, any> & { type: string };
 /** What `net` raises for each snapshot it delivers. */
 /** room.on("event"): another player's `room.send` (`from` is their id), or the room's own (`from` "server"). */
 export type RoomEvent = { type: string; from: string; data: unknown };
+/**: a spectator's action, as the room's host gets it: `from` is the spectator's tag in this room (never who). */
+export type SpectatorAction = { from: string; type: string; data: unknown };
 /** room.on("solo"): the game plays without a room; `kind` is how (the manifest's `solo`, or the lobby's choice). */
 export type SoloEvent = { mode: string | null; kind: "solo" | "bots" | "practice" };
 /** room.on("chat"): an emote, a quick phrase or a text line from a player. */
@@ -156,12 +167,19 @@ export type RoomEvents = {
   overlay: (open: boolean) => void;
   status: (status: LobbyStatus) => void;
   spectators: (count: number) => void;
+  /** The host's game gets each spectator's action. */
+  action: (action: SpectatorAction) => void;
   /** A persistent server saved its world. */
   saved: (saved: { at: number }) => void;
   /** A new version was published: the server closes ("updated") in `inMs` unless everyone leaves sooner. */
   updating: (updating: { inMs: number }) => void;
   /** The host's game decides what of an older saved world to keep. */
   migrate: (migration: ServerMigration) => void;
+  /** A world rests at `endsAt` (the server's time, ms) for its owner's world-hours: it saves, then the room closes
+   *  "world_resting". `reason` is "world_hours". */
+  world_ending: (ending: { endsAt: number; reason: string }) => void;
+  /** The end at `endsAt` was called off (its owner's hours allow it after all): the world stays. */
+  world_ending_cancelled: (cancelled: { endsAt: number }) => void;
 };
 
 export type Snapshot = { tick: number; serverTimeMs: number; ackSeq: number; state: unknown; private?: unknown };
@@ -207,7 +225,9 @@ const INPUT_CHANNEL = 1;
 const ACK_INTERVAL_MS = 100;
 const MAX_BASELINES = 64;
 /** Messages that go on the room socket in direct mode; everything else stays on the port. */
-const SOCKET_TYPES = new Set(["nf:room:state", "nf:room:send", "nf:room:ping", "nf:room:timer", "nf:room:checksum", "nf:room:leave"]);
+const SOCKET_TYPES = new Set([
+  "nf:room:state", "nf:room:send", "nf:room:ping", "nf:room:timer", "nf:room:checksum", "nf:room:leave", "nf:room:spectatorAction", "nf:room:spectatorModerate",
+]);
 const encoder = new TextEncoder();
 
 const defaultClock: Clock = {
@@ -359,6 +379,10 @@ class Core {
   privateValue: unknown;
   /** Pending setSharedIf answers, with the connection epoch each was sent in. */
   #applied = new Map<string, { done: (ok: boolean) => void; epoch: number }>();
+  /**: the host's moderation calls waiting for the room's answer, with the connection epoch each went out on. */
+  #moderations = new Map<string, { resolve: (done: boolean) => void; reject: (error: NimbleError) => void; epoch: number }>();
+  /**: when this spectator last posted an action; the SDK keeps exactly 5 s from it. */
+  lastActionAt = -Infinity;
   /**
    * One more each time the connection requests went out on is lost: a socket closing to reconnect (direct), or the
    * parent's first reconnecting of an outage (bridge, on receipt). A rejoin settles only older requests.
@@ -401,6 +425,9 @@ class Core {
   session: LockstepSession<any> | undefined;
   sessionCfg: { encodeInput(i: unknown): Uint8Array; decodeInput(b: Uint8Array): unknown } | undefined;
 
+  /** What the game took in: the room state applied, and the events raised to a listener of the game's. */
+  readonly processed = { state: 0, events: 0 };
+
   constructor(options: NimbleOptions) {
     this.g = options.global ?? globalThis;
     this.clock = options.clock ?? defaultClock;
@@ -414,7 +441,14 @@ class Core {
     this.lockstep = new LockstepApi(this);
     this.mp = new MpApi(this);
     this.#pumpedAt = this.now();
+    // What the game took in, on the frame's global for a program that checks a player who sends nothing (the
+    // nimblefox CLI's test): the room state applied, and the events raised to at least one of the game's listeners.
+    // A string key, not enumerable: a symbol set inside a Node vm context never reaches its sandbox object.
+    try {
+      Object.defineProperty(this.g, "__nimbleMultiplayerProcessed", { value: this.processed, configurable: true });
+    } catch {}
   }
+
 
   now(): number {
     return this.clock.now();
@@ -534,7 +568,8 @@ class Core {
         this.debug.dropped++;
         return;
       }
-      return this.#receiveControl(r.msg, utf8Length(data)); // its UTF-8 bytes
+      // A world host's end notice (or its cancel) is the room's nf:room:server, as the parent bridge passes it on.
+      return this.#receiveControl(worldEndingNotice(r.msg, this.protocol) ?? r.msg, utf8Length(data)); // its UTF-8 bytes
     }
     const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : undefined;
     const batch = bytes && decodeBatch(bytes);
@@ -817,6 +852,13 @@ class Core {
       case "nf:room:state":
         return this.#onState(msg);
       case "nf:room:applied": {
+        const moderation = this.#moderations.get(msg.requestId);
+        if (moderation) {
+          this.#moderations.delete(msg.requestId);
+          if (msg.ok === true) return moderation.resolve(true);
+          if (msg.code === "unknown_spectator") return moderation.resolve(false);
+          return moderation.reject(new NimbleError("BAD_REQUEST", { message: String(msg.code) }));
+        }
         const pending = this.#applied.get(msg.requestId);
         this.#applied.delete(msg.requestId);
         return pending?.done(msg.ok);
@@ -825,6 +867,7 @@ class Core {
         return room.emit("timer", msg.name);
       case "nf:room:message": {
         const event = { type: msg.event, from: msg.from, data: msg.data };
+        if (room.listens("event")) this.processed.events++;
         room.emit("event", event);
         if (msg.from === "server") this.net.emit("message", event);
         return;
@@ -832,6 +875,12 @@ class Core {
       case "nf:room:chat":
         return room.emit("chat", msg);
       case "nf:room:error": {
+        // a refusal answering a moderation call rejects it, and is no error event.
+        const moderation = typeof msg.requestId === "string" ? this.#moderations.get(msg.requestId) : undefined;
+        if (moderation) {
+          this.#moderations.delete(msg.requestId);
+          return moderation.reject(new NimbleError(msg.code, { retryAfterMs: msg.retryAfterMs, message: msg.message }));
+        }
         // An error answering a setSharedIf settles it.
         const pending = typeof msg.requestId === "string" ? this.#applied.get(msg.requestId) : undefined;
         if (pending) {
@@ -863,11 +912,15 @@ class Core {
         return this.lockstep.emit("desync", msg.frame);
       case "nf:room:spectators":
         return room.emit("spectators", msg.count);
+      case "nf:room:spectatorAction":
+        return room.emit("action", { from: msg.from, type: msg.event, data: msg.data });
       case "nf:room:server":
         if (msg.event === "saved") return room.emit("saved", { at: msg.at });
         if (msg.event === "updating") return room.emit("updating", { inMs: msg.inMs });
         // /63: only migrate is a migrate; an event this SDK doesn't know is dropped.
         if (msg.event === "migrate") return room.emit("migrate", { from: msg.from, to: msg.to, shared: msg.shared, mine: msg.mine });
+        if (msg.event === "world_ending") return room.emit("world_ending", { endsAt: msg.endsAt, reason: msg.reason });
+        if (msg.event === "world_ending_cancelled") return room.emit("world_ending_cancelled", { endsAt: msg.endsAt });
         return;
       case "nf:room:match": {
         this.roomPhase = msg.phase;
@@ -930,6 +983,8 @@ class Core {
       this.players.set(card.pid, card.pid === this.me.id ? this.me : this.#player(card));
     }
     this.info = { roomId: msg.room.id, modeId: msg.room.mode, region: msg.room.region, rejoined: !first };
+    const limits = msg.room.spectatorActions;
+    if (limits) this.info.spectatorActions = { maxBytes: limits.maxBytes, intervalMs: limits.intervalMs };
     this.server = msg.server === undefined ? undefined : { ...msg.server };
     if (this.server) {
       this.info.server = this.server.id;
@@ -969,6 +1024,12 @@ class Core {
         if (pending.epoch >= this.#epoch) continue;
         this.#applied.delete(requestId);
         pending.done(false);
+      }
+      // SA- L2: a moderation call sent on the lost connection is never answered now: it rejects, it doesn't hang.
+      for (const [requestId, pending] of this.#moderations) {
+        if (pending.epoch >= this.#epoch) continue;
+        this.#moderations.delete(requestId);
+        pending.reject(new NimbleError("NETWORK", { message: "The connection was lost before the room answered." }));
       }
     }
     this.awaitingJoined = false;
@@ -1028,6 +1089,7 @@ class Core {
 
   #onState(msg: Msg): void {
     const room = this.room;
+    if (msg.scope === "shared" || msg.scope === "player" || msg.scope === "private") this.processed.state++;
     if (msg.scope === "shared") {
       for (const [k, r] of Object.entries(msg.revs as Record<string, number>)) this.revs[k] = r;
       for (const [k, v] of Object.entries(msg.patch as Record<string, unknown>)) {
@@ -1053,6 +1115,7 @@ class Core {
     this.#dropHost();
     for (const pending of this.#applied.values()) pending.done(false);
     this.#applied.clear();
+    this.#dropModerations();
     this.room.emit("closed", reason);
   }
 
@@ -1067,6 +1130,8 @@ class Core {
     this.#stopService();
     for (const pending of this.#applied.values()) pending.done(false);
     this.#applied.clear();
+    this.#dropModerations();
+    this.lastActionAt = -Infinity;
     if (this.#mineTimer !== undefined) {
       this.cancel(this.#mineTimer);
       this.#mineTimer = undefined;
@@ -1187,6 +1252,20 @@ class Core {
 
   addApplied(requestId: string, done: (ok: boolean) => void): void {
     this.#applied.set(requestId, { done, epoch: this.#epoch });
+  }
+
+  /**: a moderation call waiting for the room's `applied` (or refusal) with its requestId. */
+  addModeration(requestId: string, resolve: (done: boolean) => void, reject: (error: NimbleError) => void): void {
+    this.#moderations.set(requestId, { resolve, reject, epoch: this.#epoch });
+  }
+
+  dropModeration(requestId: string): void {
+    this.#moderations.delete(requestId);
+  }
+
+  #dropModerations(): void {
+    for (const pending of this.#moderations.values()) pending.reject(new NimbleError("NOT_IN_ROOM", { message: "Not in a room." }));
+    this.#moderations.clear();
   }
 
   // ---- service: time pings and the heartbeat ------------------------------------------------------------------------
@@ -1480,6 +1559,60 @@ class RoomApi extends Emitter {
     return { ok: true };
   }
 
+  /**
+   * a spectator's action for the room's host (a mode with `spectatorActions`): at most
+   * `info.spectatorActions.maxBytes` of JSON, one per `intervalMs`. Checked here first, nothing posted on a refusal.
+   */
+  sendAction(type: string, data: unknown): { ok: true } | { ok: false; code: string; retryAfterMs?: number } {
+    const c = this.#core;
+    if (!c.inRoom || !c.me) return { ok: false, code: "NOT_IN_ROOM" };
+    const limits = c.info?.spectatorActions;
+    if (!limits || !c.me.isSpectator) return { ok: false, code: "NOT_ALLOWED" };
+    const copy = tryJsonCopy(data);
+    if (!copy) return { ok: false, code: "BAD_REQUEST" };
+    const msg: Msg = { type: "nf:room:spectatorAction", event: type, data: copy.value };
+    if (!c.valid(msg)) return { ok: false, code: "BAD_REQUEST" };
+    if (copy.bytes > limits.maxBytes) return { ok: false, code: "TOO_LARGE" };
+    const wait = c.lastActionAt + limits.intervalMs - c.now();
+    if (wait > 0) return { ok: false, code: "RATE_LIMITED", retryAfterMs: Math.ceil(wait) };
+    if (!c.allow()) return { ok: false, code: "RATE_LIMITED" };
+    if (!c.sendRoom(msg)) return { ok: false, code: "NETWORK" };
+    c.lastActionAt = c.now();
+    return { ok: true };
+  }
+
+  /**: the host mutes a spectator by its tag (an action's `from`): true when the room did, false for a tag it
+   *  has no spectator for. */
+  muteSpectator(id: string): Promise<boolean> {
+    return this.#moderate("mute", id);
+  }
+
+  /**: the host lets a muted spectator act again. */
+  unmuteSpectator(id: string): Promise<boolean> {
+    return this.#moderate("unmute", id);
+  }
+
+  /**: the host drops a spectator from the room for the room's life. */
+  dropSpectator(id: string): Promise<boolean> {
+    return this.#moderate("drop", id);
+  }
+
+  #moderate(op: "mute" | "unmute" | "drop", id: string): Promise<boolean> {
+    const c = this.#core;
+    if (!c.inRoom || !c.me) return Promise.reject(new NimbleError("NOT_IN_ROOM", { message: "Not in a room." }));
+    if (!c.info?.spectatorActions) return Promise.reject(new NimbleError("NOT_ALLOWED", { message: "This room takes no spectator actions." }));
+    if (c.me.id !== c.hostPid) return Promise.reject(new NimbleError("HOST_ONLY", { message: "Only the room's host moderates spectators." }));
+    const requestId = c.newId();
+    const msg: Msg = { type: "nf:room:spectatorModerate", sid: id, op, requestId };
+    if (!c.valid(msg)) return Promise.reject(new NimbleError("BAD_REQUEST", { message: `${op}Spectator: not a spectator's id` }));
+    return new Promise((resolve, reject) => {
+      c.addModeration(requestId, resolve, reject);
+      if (c.sendRoom(msg)) return;
+      c.dropModeration(requestId);
+      reject(new NimbleError("NETWORK"));
+    });
+  }
+
   emote(id: string): void {
     const c = this.#core;
     const msg = { type: "nf:room:emote", id };
@@ -1635,7 +1768,7 @@ const INIT_TIMEOUT_MS = 3000;
 /** An mp request the shell hasn't answered by then rejects TIMEOUT. */
 const MP_REQUEST_TIMEOUT_MS = 30_000;
 /** The ops that seat this player in a room: one at a time. */
-const SEATING = new Set<MpOp>(["createRoom", "joinRoom", "quickPlay", "joinServer"]);
+const SEATING = new Set<MpOp>(["createRoom", "joinRoom", "watchRoom", "quickPlay", "joinServer"]);
 
 /**
  * SDK 2.0: who is playing, and making, finding and joining rooms. Every call asks the page's host
@@ -1726,6 +1859,12 @@ class MpApi extends Emitter {
   /** Joins the room of a code (4–6 letters and digits, either case); `ready` follows. */
   joinRoom(code: string): Promise<MpRoom> {
     return this.#seat("joinRoom", { code });
+  }
+
+  /**: watches the room of a code as a spectator (a stream's viewer); `ready` follows. A spectator sees what
+   *  players see and, where the mode has `spectatorActions`, sends the host actions with room.sendAction. */
+  watchRoom(code: string): Promise<MpRoom> {
+    return this.#seat("watchRoom", { code });
   }
 
   /** Open rooms of the game to join by code, not full first, then the fullest. */

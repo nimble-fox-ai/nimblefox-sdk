@@ -25,6 +25,11 @@ namespace NimbleFox.Multiplayer
         internal static readonly string[] Reasons = { "harassment", "hateful", "sexual", "violent", "cheating", "inappropriate-name", "underage", "spam", "other" };
         const int MaxPlayers = 10000, MaxList = 50, MaxBanHours = 24 * 365, MaxShareText = 200;
 
+        static readonly Regex CodeNoise = new Regex(@"[\s-]+", RegexOptions.CultureInvariant);
+
+        /// <summary>A typed room code as joinRoom asks for it: spaces and dashes dropped, upper case.</summary>
+        internal static string NormalizeCode(string code) => CodeNoise.Replace(code, "").ToUpperInvariant();
+
         public static bool IsId(object v) => v is string s && Id.IsMatch(s);
 
         public static bool IsPid(object v) => v is string s && Pid.IsMatch(s);
@@ -47,8 +52,10 @@ namespace NimbleFox.Multiplayer
                         && Opt(args, "maxPlayers", v => Int(v, 1, MaxPlayers)) && Opt(args, "meta", FlatMeta);
                     break;
                 case "joinRoom":
-                    ok = Only(args, "code") && Get(args, "code") is string code && Code.IsMatch(code);
-                    if (ok) args["code"] = ((string)args["code"]).ToUpperInvariant();
+                case "watchRoom":
+                    // A typed code as the JS SDK and the shell take it: spaces and dashes dropped, upper case (mp.jsonl MP-0155..0157).
+                    ok = Only(args, "code") && Get(args, "code") is string code && Code.IsMatch(NormalizeCode(code));
+                    if (ok) args["code"] = NormalizeCode((string)args["code"]);
                     break;
                 case "listRooms":
                     ok = Only(args, "mode", "where", "limit") && Opt(args, "mode", IsId) && Opt(args, "where", FlatMeta) && Opt(args, "limit", v => Int(v, 1, MaxList));

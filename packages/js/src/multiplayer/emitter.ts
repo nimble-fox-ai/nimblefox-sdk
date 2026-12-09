@@ -20,6 +20,11 @@ export class Emitter {
     this.#listeners.get(name)?.delete(cb);
   }
 
+  /** Whether anything listens to `name`. */
+  listens(name: string): boolean {
+    return (this.#listeners.get(name)?.size ?? 0) > 0;
+  }
+
   emit(name: string, ...args: unknown[]): void {
     const set = this.#listeners.get(name);
     if (!set) return;
