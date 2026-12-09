@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests of the Unity platform package's C# (packages/unity/com.nimblefox.platform/Runtime) outside Unity: its files
+       are compiled here with a stand-in for the few UnityEngine types they use (Support/UnityEngine.cs).
+       dotnet test packages/csharp/tests-platform -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NimbleFoxPlatform.Start is set by the Unity glue, which isn't compiled here. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../unity/com.nimblefox.platform/Runtime/NimbleFoxPlatform.cs" Link="Runtime/NimbleFoxPlatform.cs" />
+    <Compile Include="../../unity/com.nimblefox.platform/Runtime/NimbleFoxServices.cs" Link="Runtime/NimbleFoxServices.cs" />
+  </ItemGroup>
+</Project>
