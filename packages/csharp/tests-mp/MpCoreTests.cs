@@ -32,11 +32,11 @@ namespace NimbleFox.Multiplayer.Tests
             return x;
         }
 
-        [Fact(DisplayName = "the SDK is 2.0.0: Mp.SdkVersion, the session's sdk and the assembly's version")]
+        [Fact(DisplayName = "the multiplayer SDK is 2.0.0 (Mp.SdkVersion, the session's sdk), in an assembly of the same major version")]
         public void VersionIs200()
         {
             Assert.Equal("2.0.0", Mp.SdkVersion);
-            Assert.Equal(new Version(2, 0, 0, 0), typeof(Mp).Assembly.GetName().Version);
+            Assert.Equal(2, typeof(Mp).Assembly.GetName().Version.Major);
         }
 
         [Fact(DisplayName = "with no port attached (not in a page of ours), InitAsync gives available false, unsupported-host, at once; calls reject MULTIPLAYER_OFF")]

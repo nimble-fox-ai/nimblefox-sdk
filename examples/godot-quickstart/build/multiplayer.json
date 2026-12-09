@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/multiplayer.schema.json",
+  "format": 1,
+  "sdk": "2.0.0",
+  "architecture": "sync",
+  "solo": "solo",
+  "modes": [{ "id": "play", "architecture": "sync", "minPlayers": 1, "maxPlayers": 8, "label": "Play", "start": "auto" }]
+}

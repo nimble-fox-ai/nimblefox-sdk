@@ -1,0 +1,6 @@
+# Godot's own files, the copied addon, and the export (but the two JSON files the upload needs beside index.html).
+.godot/
+addons/
+build/*
+!build/nimblefox.json
+!build/multiplayer.json

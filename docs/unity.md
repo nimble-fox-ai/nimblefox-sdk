@@ -1,38 +1,42 @@
 # Unity
 
-Two Unity packages bring the SDK to Unity WebGL games:
+Three Unity packages bring the SDK to Unity WebGL games:
 
 - `com.nimblefox.multiplayer`: online play with `Mp` and `Room`, the same API as the JavaScript SDK, plus
   `NetTransform` for smooth movement and a sample game.
 - `com.nimblefox.purchasing`: in-game purchases through Nimble Fox's store, named as in Unity IAP.
+- `com.nimblefox.platform`: the player, sign-in, saves, per-game data, achievements and leaderboards.
 
-Both declare Unity 6000.0 and have been tested only with Unity 6000.4.
+They declare Unity 6000.0. The multiplayer and purchasing packages have been tested with Unity 6000.4.
 
 ## What works for Unity today
 
 | Feature | Uploaded Unity WebGL build |
 | --- | --- |
 | Ready signal | Yes: Nimble Fox's player sends it once the game draws its first frame |
-| Saves | Yes: `PlayerPrefs` ([below](#saves)) |
-| Multiplayer | Not yet: the platform doesn't accept multiplayer from uploaded Unity builds |
-| Leaderboards | Not yet |
+| Multiplayer | Yes: add `Assets/StreamingAssets/multiplayer.json` ([below](#multiplayer)) |
 | In-game purchases | Preview: Nimble Fox sets up the store for a game on request |
+| Saves | Yes: `PlayerPrefs` for signed-in players ([below](#saves)) |
+| Leaderboards, player, data, achievements, `NimbleFoxSaves` | `com.nimblefox.platform`: coming with Nimble Fox's next release, which lets Unity builds use them. Until then calls answer `NO_ANSWER` on Nimble Fox |
 | Native desktop builds and DRM | Coming |
 
-The multiplayer package is here for when uploaded Unity builds can play online, and for Unity games built in Nimble
-Fox. You can build and test against it today: in the Editor, `Mp.InitAsync()` answers that online play isn't
-available, and your game plays alone.
+In the Editor, every package plays alone: `Mp.InitAsync()` answers that online play isn't available, the platform
+package's calls answer `UNAVAILABLE` and its saves stay in memory.
 
 ## Install
 
 In Unity, open **Window → Package Manager**, choose **+ → Add package from git URL**, and enter:
 
 ```
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.0.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.1.0
 ```
 
 ```
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.0.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.1.0
+```
+
+```
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.platform#v2.1.0
 ```
 
 Or add them to `Packages/manifest.json`:
@@ -40,16 +44,21 @@ Or add them to `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.nimblefox.multiplayer": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.0.0",
-    "com.nimblefox.purchasing": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.0.0"
+    "com.nimblefox.multiplayer": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.1.0",
+    "com.nimblefox.purchasing": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.1.0",
+    "com.nimblefox.platform": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.platform#v2.1.0"
   }
 }
 ```
 
-An assembly definition that uses them references `NimbleFox.Multiplayer` and `NimbleFox.Multiplayer.Unity`, or
-`NimbleFox.Purchasing`.
+An assembly definition that uses them references `NimbleFox.Multiplayer` and `NimbleFox.Multiplayer.Unity`,
+`NimbleFox.Purchasing`, or `NimbleFox.Platform`.
 
 ## Multiplayer
+
+Put the game's [`multiplayer.json`](multiplayer.md#multiplayerjson) in `Assets/StreamingAssets/`, so the build
+carries it as `StreamingAssets/multiplayer.json`: Nimble Fox reads it from there when the build is uploaded, and its
+`sdk` is the package's version. Rooms then work as for any game on Nimble Fox.
 
 The API is the JavaScript SDK's, in C# names: `mp.init()` is `Mp.InitAsync()`, `room.on("ready", …)` is
 `Room.OnReady`, and so on. Read [Multiplayer](multiplayer.md) for how rooms, matches, hosts and shared state work;
@@ -146,8 +155,43 @@ if (NimbleFoxStore.IsAvailable) NimbleFoxStore.Connect();
 ## Saves
 
 A Unity WebGL build's `PlayerPrefs` last between visits for a player signed in to Nimble Fox, up to 1 MB, once the
-game calls `PlayerPrefs.Save()`. For anyone else they last only while the game is open. A `.jslib`'s own
+game calls `PlayerPrefs.Save()`. For a guest they last only while the game is open. A `.jslib`'s own
 `localStorage` doesn't last.
+
+`NimbleFoxSaves` in `com.nimblefox.platform` keeps one JSON save that also lasts for guests, on their device, and
+is shared with the game's other builds on Nimble Fox. It works once Nimble Fox's next release lets Unity builds use
+it.
+
+## Player, leaderboards and achievements
+
+`com.nimblefox.platform` gives a Unity game the player, per-game data, achievements and leaderboards. Declare boards
+and achievements in `Assets/StreamingAssets/nimblefox.json`, as an HTML5 game does in its `nimblefox.json`
+([Leaderboards](leaderboards.md), [Players and achievements](players-and-achievements.md)). These work once Nimble
+Fox's next release lets Unity builds use them; until then their calls answer `NO_ANSWER` on Nimble Fox.
+
+```csharp
+using NimbleFox.Platform;
+
+try
+{
+    PlayerInfo me = await NimbleFoxPlayer.GetAsync();
+    SubmitResult r = await NimbleFoxLeaderboards.SubmitAsync("best", score);
+    Leaderboard top = await NimbleFoxLeaderboards.GetAsync("best", "global", 10);
+    AchievementResult a = await NimbleFoxAchievements.UnlockAsync("first_win");
+    if (a.isNew) ShowToast("First win!");
+}
+catch (NimbleFoxException e) when (e.Code == "UNAVAILABLE" || e.Code == "NO_ANSWER")
+{
+    // Not on Nimble Fox, or not yet for Unity builds: play on.
+}
+```
+
+Values the game keeps as JSON go in and out as JSON text: `NimbleFoxSaves.SaveAsync(JsonUtility.ToJson(state))`,
+`NimbleFoxData.SetAsync("deck", json)`. `NimbleFoxPlatform.RequestAsync(part, method, argsJson)` reaches anything
+else in the JavaScript SDK's services.
+
+The package carries those services as `NimbleFoxPlatform.jspre`, which Unity adds to the WebGL build, so it needs
+no setup.
 
 ## Publishing a Unity WebGL build
 

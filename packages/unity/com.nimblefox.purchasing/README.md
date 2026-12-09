@@ -20,7 +20,7 @@ A product's key never changes.
 In **Window → Package Manager**, choose **+ → Add package from git URL** and enter:
 
 ```
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.0.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.1.0
 ```
 
 Or add it to `Packages/manifest.json`:
@@ -28,7 +28,7 @@ Or add it to `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.nimblefox.purchasing": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.0.0"
+    "com.nimblefox.purchasing": "https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.1.0"
   }
 }
 ```

@@ -1,6 +1,6 @@
 {
   "name": "com.nimblefox.multiplayer",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "displayName": "Nimble Fox Multiplayer",
   "description": "Online play for games on Nimble Fox: Mp and Room, the same API as the JavaScript SDK, with the C# core, the WebGL transport, the network pump and NetTransform.",
   "unity": "6000.0",

@@ -30,7 +30,8 @@ test("exports: index.js and nimblefox.js export the same names, and parts aren't
   assert.equal(index.mp, multiplayer.mp);
   assert.equal(index.room, multiplayer.room);
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  assert.equal(index.SDK_VERSION, pkg.version, "SDK_VERSION is the package's version");
+  // SDK_VERSION is the multiplayer SDK's, which the platform sets (scripts/versions.mjs): it shares the major.
+  assert.equal(index.SDK_VERSION.split(".")[0], pkg.version.split(".")[0], "SDK_VERSION has the package's major version");
 });
 
 test("bundles: no import, require, node: specifier or process in what a game ships", () => {

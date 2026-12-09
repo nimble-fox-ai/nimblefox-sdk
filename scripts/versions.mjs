@@ -1,5 +1,6 @@
-// Every place that carries the SDK's version. One version for the whole SDK: the npm package, the C# library, both
-// Unity packages and the multiplayer SDK's own SDK_VERSION, which a game's multiplayer.json names as its "sdk".
+// Every place that carries the SDK's version. One version for the whole SDK: the npm package, the C# library, the
+// Unity packages and the Godot addon. The multiplayer SDK's own SDK_VERSION (packages/js/src/multiplayer/nimble.ts),
+// which a game's multiplayer.json names as its "sdk", is the platform's and changes only when the platform's does.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,10 +26,12 @@ const pattern = (path, re) => ({
 
 export const places = [
   json("packages/js/package.json"),
-  pattern("packages/js/src/multiplayer/nimble.ts", /(export const SDK_VERSION = ")([^"]+)(")/),
   pattern("packages/csharp/src/NimbleFox.Multiplayer.csproj", /(<Version>)([^<]+)(<\/Version>)/),
   json("packages/unity/com.nimblefox.multiplayer/package.json"),
   json("packages/unity/com.nimblefox.purchasing/package.json"),
+  json("packages/unity/com.nimblefox.platform/package.json"),
+  pattern("packages/godot/addons/nimblefox/plugin.cfg", /(version=")([^"]+)(")/),
+  pattern("packages/godot/addons/nimblefox/nimblefox.gd", /(const SDK_VERSION := ")([^"]+)(")/),
 ];
 
 export const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;

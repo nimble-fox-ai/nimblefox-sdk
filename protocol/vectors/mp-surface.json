@@ -1,5 +1,5 @@
 {
-  "note": "SDK 2.0's API in both SDKs. Each JS name of the pack's typings (mp, room, room.server, their events) maps to its C# member on the static classes Mp and Room (and RoomServer): a call that returns a Promise is …Async and returns a Task; a getter is a property; an event is a C# event On<Name>. jsOnly lists what C# leaves out, with why. since: the slice whose JS has the name (unless listed). Checked by sdk-js/mp-vectors.test.ts (against the built .d.ts) and packages/csharp/tests-mp (by reflection).",
+  "note": "SDK 2.0's API in both SDKs. Each JS name of the pack's typings (mp, room, room.server, their events) maps to its C# member on the static classes Mp and Room (and RoomServer): a call that returns a Promise is …Async and returns a Task; a getter is a property; an event is a C# event On<Name>. jsOnly lists what C# leaves out, with why. since: the slice whose JS has the name (unless listed). Checked by sdk-js/mp-vectors-m64.test.ts (against the built .d.ts) and sdk-cs/tests-m64 (by reflection).",
   "mp": {
     "init": "InitAsync",
     "loaded": "Loaded",
@@ -11,7 +11,8 @@
     "joinServer": "JoinServerAsync",
     "block": "BlockAsync",
     "unblock": "UnblockAsync",
-    "count": "CountAsync"
+    "count": "CountAsync",
+    "watchRoom": "WatchRoomAsync"
   },
   "room": {
     "info": "Info",
@@ -41,7 +42,11 @@
     "kick": "KickAsync",
     "report": "ReportAsync",
     "setMeta": "SetMetaAsync",
-    "setAccess": "SetAccessAsync"
+    "setAccess": "SetAccessAsync",
+    "sendAction": "SendAction",
+    "muteSpectator": "MuteSpectatorAsync",
+    "unmuteSpectator": "UnmuteSpectatorAsync",
+    "dropSpectator": "DropSpectatorAsync"
   },
   "roomServer": {
     "id": "Id",
@@ -74,7 +79,8 @@
     "spectators": "OnSpectators",
     "saved": "OnSaved",
     "updating": "OnUpdating",
-    "migrate": "OnMigrate"
+    "migrate": "OnMigrate",
+    "action": "OnAction"
   },
   "jsOnly": {
     "mp.on": "C# has events (Mp.OnPlayer, Mp.OnAvailable)",
@@ -83,7 +89,9 @@
     "room.off": "C# has events",
     "room.connect": "1.x's site lobby call; a 2.0 game seats through Mp (the C# 1.x NimbleRoom.Lobby stays one minor version as [Obsolete])",
     "roomEvents.overlay": "the site's overlay is gone in 2.0; C# never had it",
-    "roomEvents.status": "the site lobby's status, 1.x only"
+    "roomEvents.status": "the site lobby's status, 1.x only",
+    "roomEvents.world_ending": "a world's end at its owner's world-hours; C#'s event is a follow-up",
+    "roomEvents.world_ending_cancelled": "that end called off; C#'s event is a follow-up"
   },
   "since": {
     "room.server": "servers",
@@ -92,6 +100,12 @@
     "roomServer.reset": "servers",
     "roomEvents.saved": "servers",
     "roomEvents.updating": "servers",
-    "roomEvents.migrate": "servers"
+    "roomEvents.migrate": "servers",
+    "mp.watchRoom": "spectator-actions",
+    "room.sendAction": "spectator-actions",
+    "room.muteSpectator": "spectator-actions",
+    "room.unmuteSpectator": "spectator-actions",
+    "room.dropSpectator": "spectator-actions",
+    "roomEvents.action": "spectator-actions"
   }
 }

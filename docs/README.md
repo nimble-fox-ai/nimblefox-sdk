@@ -28,6 +28,7 @@ Start with [Getting started](getting-started.md). To bring a game you already ha
 | Page | What it covers |
 | --- | --- |
 | [Unity](unity.md) | The Unity packages, what works for Unity WebGL today, and publishing a Unity build |
+| [Godot](godot.md) | The Godot addon for web exports: setup, calls, rooms, saves and publishing |
 | [C#](csharp.md) | The `NimbleFox.Multiplayer` NuGet package and its names |
 
 ## Examples and schemas

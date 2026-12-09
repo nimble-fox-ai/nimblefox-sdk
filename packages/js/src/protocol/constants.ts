@@ -29,6 +29,10 @@ export const LIMITS = {
   requestTimeoutMs: 10000,
 } as const;
 
+/** spectator actions: what one action's data may hold (bytes of its JSON), how often one spectator may act,
+ *  and the most spectators an action mode may have. */
+export const SPECTATOR_ACTIONS = { maxBytes: 256, intervalMs: 5000, maxSpectators: 120 } as const;
+
 /** The wire codes, also NimbleError.Code in both SDKs, plus ACCOUNT_EGRESS (the site's 429) and SDK 2.0's codes for
  * the request channel. */
 export const ERROR_CODES: Record<string, { retryable: boolean }> = {

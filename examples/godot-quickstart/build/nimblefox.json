@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/nimblefox.schema.json",
+  "format": 1,
+  "runtime": "html5",
+  "orientation": "both",
+  "title": "Godot Quickstart",
+  "social": {
+    "leaderboards": [{ "id": "best", "order": "desc", "bounds": { "min": 0, "max": 100000 }, "format": "int", "perSecond": 10 }]
+  }
+}

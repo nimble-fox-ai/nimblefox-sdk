@@ -32,7 +32,9 @@ jobs:
       - run: npm run build
       - run: npm test
       - name: Unity WebGL bridge tests
-        run: node --test 'packages/unity/com.nimblefox.multiplayer/Tests~/'*.test.ts
+        run: node --test 'packages/unity/com.nimblefox.multiplayer/Tests~/'*.test.ts 'packages/unity/com.nimblefox.platform/Tests~/'*.test.ts
+      - name: The engine packages carry this build
+        run: node scripts/sync-engines.mjs --check
       - name: The npm package packs
         run: npm pack --workspace @nimblefox/sdk --dry-run
 
@@ -47,5 +49,18 @@ jobs:
       - run: dotnet test packages/csharp/tests
       - run: dotnet test packages/csharp/tests-json
       - run: dotnet test packages/csharp/tests-mp
+      - run: dotnet test packages/csharp/tests-platform
       - name: The NuGet package packs
         run: dotnet pack packages/csharp/src -c Release -o out
+
+  godot:
+    name: Godot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      - name: The addon and the example parse as GDScript 4
+        run: gdparse packages/godot/addons/nimblefox/*.gd examples/godot-quickstart/*.gd > /dev/null

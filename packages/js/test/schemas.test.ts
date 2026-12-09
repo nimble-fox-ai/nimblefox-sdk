@@ -47,8 +47,11 @@ test("examples: their manifests parse, name their schema and use only keys it de
   const folders = readdirSync(examples, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   assert.ok(folders.length >= 3);
   let checked = 0;
-  for (const { name: folder } of folders) {
-    assert.ok(existsSync(join(examples, folder, "index.html")), `${folder}/index.html`);
+  for (const { name } of folders) {
+    // A Godot example's manifests sit in the folder its web export writes index.html to.
+    const godot = existsSync(join(examples, name, "project.godot"));
+    const folder = godot ? join(name, "build") : name;
+    if (!godot) assert.ok(existsSync(join(examples, folder, "index.html")), `${folder}/index.html`);
     for (const [file, schemaName] of Object.entries(manifests)) {
       const path = join(examples, folder, file);
       if (!existsSync(path)) continue;

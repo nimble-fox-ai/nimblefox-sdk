@@ -7,8 +7,12 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # The types follow the oldest Node that CI tests, so code can't use APIs that Node lacks.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: nuget
-    directories: ["/packages/csharp/tests", "/packages/csharp/tests-json", "/packages/csharp/tests-mp"]
+    directories: ["/packages/csharp/tests", "/packages/csharp/tests-json", "/packages/csharp/tests-mp", "/packages/csharp/tests-platform"]
     schedule:
       interval: monthly
     groups:

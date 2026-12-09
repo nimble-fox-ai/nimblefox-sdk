@@ -46,9 +46,13 @@ dotnet add package NimbleFox.Multiplayer
 **Unity** (Package Manager, *Add package from git URL*):
 
 ```
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.0.0
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.0.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.1.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.purchasing#v2.1.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.platform#v2.1.0
 ```
+
+**Godot 4.3+** (web exports): copy [`packages/godot/addons/nimblefox`](packages/godot/addons/nimblefox) into your
+project's `addons/` and enable **Nimble Fox** in *Project Settings → Plugins*. See [Godot](docs/godot.md).
 
 ## Quickstart
 
@@ -82,21 +86,23 @@ npx nimblefox deploy   # upload, release and print the play link
 
 ## What works where
 
-| Feature | HTML5 (any web engine) | Unity WebGL upload | Native desktop builds |
-| --- | --- | --- | --- |
-| Ready signal | Yes | Yes | Coming |
-| Saves | Yes | Yes (PlayerPrefs) | Coming |
-| Multiplayer | Yes | Not yet | Coming |
-| Leaderboards | Yes | Not yet | Coming |
-| Players, cloud data, achievements | Preview | No | Coming |
-| In-game purchases | Preview, on request | Preview, on request | Coming |
-| DRM | Coming | Coming | Coming |
+| Feature | HTML5 (any web engine) | Godot web export | Unity WebGL upload | Native desktop builds |
+| --- | --- | --- | --- | --- |
+| Ready signal | Yes | Yes | Yes | Coming |
+| Multiplayer | Yes | Yes | Yes | Coming |
+| In-game purchases | Preview, on request | Preview, on request | Preview, on request | Coming |
+| Leaderboards | Yes | Yes | Coming | Coming |
+| Saves | Yes | Yes | Yes (PlayerPrefs); `NimbleFoxSaves` coming | Coming |
+| Players, cloud data, achievements | Preview | Preview | Coming | Coming |
+| DRM | Coming | Coming | Coming | Coming |
 
 - **HTML5** means any game that runs in a browser from an `index.html`: plain JavaScript, Phaser, Three.js, PixiJS,
-  Babylon.js, Construct, GDevelop, Godot 4 single-threaded web exports and others.
-- **Unity WebGL uploads** get saves and the ready signal today. The platform doesn't yet accept multiplayer or
-  leaderboards from uploaded Unity builds. The Unity packages are here for when it does, and for Unity games
-  built in Nimble Fox.
+  Babylon.js, Construct, GDevelop and others.
+- **Godot** 4.3+ web exports with threads off use the [addon](docs/godot.md): it carries this SDK and calls it
+  through `JavaScriptBridge`, so a Godot game gets everything an HTML5 game gets.
+- **Unity WebGL uploads** get multiplayer, the store, saves through `PlayerPrefs` and the ready signal today.
+  Leaderboards, player services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release
+  lets Unity builds use them; until then their calls answer `NO_ANSWER`.
 - **Player services** (sign-in, per-player cloud data, achievements) are in preview. Outside a page that serves
   them, the module falls back to local stand-ins, so your game still works.
 - **In-game purchases** are in preview. Nimble Fox sets up the store for a game on request. Everywhere else every
@@ -109,7 +115,7 @@ npx nimblefox deploy   # upload, release and print the play link
 - [Multiplayer](docs/multiplayer.md), [Leaderboards](docs/leaderboards.md), [Saves](docs/saves.md),
   [Players and achievements](docs/players-and-achievements.md), [In-game purchases](docs/store.md)
 - [Hosting rules](docs/hosting.md), [Publishing](docs/publishing.md), [Errors](docs/errors.md)
-- [Unity](docs/unity.md), [C#](docs/csharp.md)
+- [Unity](docs/unity.md), [Godot](docs/godot.md), [C#](docs/csharp.md)
 
 The [docs index](docs/README.md) lists everything. Coding agents can start from [llms.txt](llms.txt).
 
@@ -128,7 +134,9 @@ add the ready signal, then test and deploy. It ends with a checklist.
 | `packages/csharp` | `NimbleFox.Multiplayer` on NuGet: the C# multiplayer core and its tests |
 | `packages/unity/com.nimblefox.multiplayer` | Unity package: the C# core, the WebGL bridge, `NetTransform` and a sample |
 | `packages/unity/com.nimblefox.purchasing` | Unity package: in-game purchases for Unity WebGL |
-| `examples/` | Small complete games: [leaderboard and saves](examples/leaderboard-and-saves), [multiplayer quickstart](examples/quickstart-multiplayer), [turn-based cards](examples/turn-based-cards) |
+| `packages/unity/com.nimblefox.platform` | Unity package: player, saves, data, achievements and leaderboards for Unity WebGL |
+| `packages/godot/addons/nimblefox` | Godot 4.3+ addon: the whole SDK for web exports |
+| `examples/` | Small complete games: [leaderboard and saves](examples/leaderboard-and-saves), [multiplayer quickstart](examples/quickstart-multiplayer), [turn-based cards](examples/turn-based-cards), [Godot quickstart](examples/godot-quickstart) |
 | `schemas/` | [JSON Schemas](schemas/README.md) for `nimblefox.json`, `multiplayer.json` and `nimblefox-store.json` |
 | `protocol/` | Shared test vectors that both SDKs run, so they speak the protocol alike |
 | `docs/` | The documentation |

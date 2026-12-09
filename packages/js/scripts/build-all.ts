@@ -4,6 +4,7 @@
 // - multiplayer.js, player.js, leaderboards.js, store.js, loaded.js: one self-contained ES module per part, each with
 //   its .d.ts. index.js re-exports them, so a game that imports both "@nimblefox/sdk" and a part gets one copy.
 // - nimblefox.js: every part in one file with no imports, for a game without a bundler to copy beside index.html.
+// - nimblefox.global.js and nimblefox-services.global.js: classic scripts for game engines (see src/bridge.ts).
 // - nimble-multiplayer.js and nimble-player.js: the same bundles under the names the nimblefox CLI and the platform's
 //   docs use, for a game that ships only that part.
 import { spawnSync } from "node:child_process";
@@ -48,6 +49,18 @@ writeFileSync(join(dist, "index.js"), stripTypeScriptTypes(index, { mode: "strip
 
 run("build.ts", ["--entry", join(src, "index.ts"), "--out", join(dist, "nimblefox.js"), "--banner", `nimblefox.js: the whole Nimble Fox SDK ${version} in one file.`]);
 run("build-types.ts", ["--entry", join(src, "index.ts"), "--out", join(dist, "nimblefox.d.ts")]);
+
+// The engine builds: classic scripts (no import or export) that set globalThis.NimbleFoxSDK and NimbleFoxBridge.
+for (const [entry, name, banner] of [
+  ["global.ts", "nimblefox.global.js", `nimblefox.global.js: the whole Nimble Fox SDK ${version} and its engine bridge, as globals.`],
+  ["services-global.ts", "nimblefox-services.global.js", `nimblefox-services.global.js: Nimble Fox SDK ${version}'s services and its engine bridge, as globals.`],
+]) {
+  const file = join(dist, name);
+  run("build.ts", ["--entry", join(src, entry), "--out", file, "--banner", banner]);
+  const text = readFileSync(file, "utf8").replace(/\nexport const \{\s*\} = __m0;\s*$/, "\n");
+  if (/^\s*(import|export)\b/m.test(text)) throw new Error(`${name} still has an import or export`);
+  writeFileSync(file, text);
+}
 
 for (const [from, to] of [["multiplayer", "nimble-multiplayer"], ["player", "nimble-player"]]) {
   copyFileSync(join(dist, `${from}.js`), join(dist, `${to}.js`));

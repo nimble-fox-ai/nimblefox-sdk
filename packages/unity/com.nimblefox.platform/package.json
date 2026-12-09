@@ -1,0 +1,14 @@
+{
+  "name": "com.nimblefox.platform",
+  "version": "2.1.0",
+  "displayName": "Nimble Fox Platform",
+  "description": "Player identity, sign-in, saves, per-game data, achievements, leaderboards and the ready signal, for Unity WebGL games played on Nimble Fox.",
+  "unity": "6000.0",
+  "dependencies": {},
+  "author": {
+    "name": "Nimble Fox Oy",
+    "url": "https://nimblefox.ai"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/unity.md"
+}
