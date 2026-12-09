@@ -1,6 +1,6 @@
 {
   "name": "@nimblefox/sdk",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "The Nimble Fox SDK for web games: multiplayer rooms, players, cloud saves, achievements, leaderboards and in-game purchases on Nimble Fox.",
   "license": "MIT",
   "author": "Nimble Fox Oy",
@@ -22,6 +22,8 @@
     "./nimblefox.js": { "types": "./dist/nimblefox.d.ts", "default": "./dist/nimblefox.js" },
     "./nimble-multiplayer.js": { "types": "./dist/nimble-multiplayer.d.ts", "default": "./dist/nimble-multiplayer.js" },
     "./nimble-player.js": { "types": "./dist/nimble-player.d.ts", "default": "./dist/nimble-player.js" },
+    "./nimblefox.global.js": "./dist/nimblefox.global.js",
+    "./nimblefox-services.global.js": "./dist/nimblefox-services.global.js",
     "./package.json": "./package.json"
   },
   "files": ["dist", "README.md", "LICENSE"],
