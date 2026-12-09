@@ -87,7 +87,7 @@ namespace NimbleFox.Multiplayer
         /// <summary>Joins the room of a code (4–6 letters and digits, either case); <see cref="Room.OnReady"/> follows.</summary>
         public static Task<MpRoom> JoinRoomAsync(string code) => C.Seat("joinRoom", MpArgs.Of("code", code));
 
-        /// <summary>watches the room of a code as a spectator (a stream's viewer); <see cref="Room.OnReady"/>
+        /// <summary>Watches the room of a code as a spectator (a stream's viewer); <see cref="Room.OnReady"/>
         /// follows. A spectator sees what players see and, where the mode takes actions, sends the host <see cref="Room.SendAction"/>.</summary>
         public static Task<MpRoom> WatchRoomAsync(string code) => C.Seat("watchRoom", MpArgs.Of("code", code));
 

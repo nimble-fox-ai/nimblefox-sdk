@@ -64,7 +64,7 @@ namespace NimbleFox.Multiplayer
         public static event Action<ChatMessage> OnChat { add => chat += value; remove => chat -= value; }
         public static event Action<bool> OnPaused { add => paused += value; remove => paused -= value; }
         public static event Action<int> OnSpectators { add => spectators += value; remove => spectators -= value; }
-        /// <summary>the host's game gets each spectator's action.</summary>
+        /// <summary>The host's game gets each spectator's action.</summary>
         public static event Action<SpectatorAction> OnAction { add => action += value; remove => action -= value; }
         /// <summary>A persistent server saved its world.</summary>
         public static event Action<ServerSaved> OnSaved { add => saved += value; remove => saved -= value; }
@@ -122,19 +122,19 @@ namespace NimbleFox.Multiplayer
 
         public static void Emote(string id) => C.Emote(id);
 
-        /// <summary>a spectator's action for the room's host, where the mode takes them: at most
+        /// <summary>A spectator's action for the room's host, where the mode takes them: at most
         /// <see cref="NetLimits.SpectatorActionMaxBytes"/> of JSON, one per <see cref="NetLimits.SpectatorActionIntervalMs"/>.
         /// Checked here first; nothing is sent on a refusal.</summary>
         public static SendResult SendAction(string type, object data) => C.SendAction(type, data);
 
-        /// <summary>the host mutes a spectator by its tag (an action's <c>From</c>): true when the room did,
+        /// <summary>The host mutes a spectator by its tag (an action's <c>From</c>): true when the room did,
         /// false for a tag it has no spectator for.</summary>
         public static Task<bool> MuteSpectatorAsync(string id) => C.Moderate("mute", id);
 
-        /// <summary>the host lets a muted spectator act again.</summary>
+        /// <summary>The host lets a muted spectator act again.</summary>
         public static Task<bool> UnmuteSpectatorAsync(string id) => C.Moderate("unmute", id);
 
-        /// <summary>the host drops a spectator from the room for the room's life.</summary>
+        /// <summary>The host drops a spectator from the room for the room's life.</summary>
         public static Task<bool> DropSpectatorAsync(string id) => C.Moderate("drop", id);
 
         /// <summary>
@@ -237,9 +237,9 @@ namespace NimbleFox.Multiplayer
         internal object privateState;
         internal ServerState server;
         readonly Dictionary<string, (Action<bool> done, int epoch)> applied = new Dictionary<string, (Action<bool>, int)>();
-        /// <summary>the host's moderation calls waiting for the room's answer, with the connection epoch each went out on.</summary>
+        /// <summary>The host's moderation calls waiting for the room's answer, with the connection epoch each went out on.</summary>
         readonly Dictionary<string, (TaskCompletionSource<bool> task, int epoch)> moderations = new Dictionary<string, (TaskCompletionSource<bool>, int)>();
-        /// <summary>when this spectator last posted an action; the SDK keeps exactly 5 s from it.</summary>
+        /// <summary>When this spectator last posted an action; the SDK keeps exactly 5 s from it.</summary>
         double lastActionAt = double.NegativeInfinity;
         static readonly System.Text.RegularExpressions.Regex Tag = new System.Text.RegularExpressions.Regex(@"^[a-z2-7]{16}\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 

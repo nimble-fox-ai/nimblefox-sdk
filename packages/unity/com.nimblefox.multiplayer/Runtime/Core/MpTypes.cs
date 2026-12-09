@@ -207,7 +207,7 @@ namespace NimbleFox.Multiplayer
     {
         public bool Ok { get; internal set; }
         public string Code { get; internal set; }
-        /// <summary>how long until <see cref="Room.SendAction"/> may send again, when its code is RATE_LIMITED.</summary>
+        /// <summary>How long until <see cref="Room.SendAction"/> may send again, when its code is RATE_LIMITED.</summary>
         public int? RetryAfterMs { get; internal set; }
     }
 
@@ -229,7 +229,7 @@ namespace NimbleFox.Multiplayer
         public bool Rejoined { get; internal set; }
         public string Server { get; internal set; }
         public MineVersion MineVersion { get; internal set; }
-        /// <summary>the room takes spectators' actions (null where it doesn't).</summary>
+        /// <summary>The room takes spectators' actions (null where it doesn't).</summary>
         public SpectatorActionLimits SpectatorActions { get; internal set; }
     }
 
@@ -278,7 +278,7 @@ namespace NimbleFox.Multiplayer
         public object Data { get; internal set; }
     }
 
-    /// <summary>a spectator's action, as the room's host gets it. <c>From</c> is the spectator's tag in this
+    /// <summary>A spectator's action, as the room's host gets it. <c>From</c> is the spectator's tag in this
     /// room, never who it is.</summary>
     public sealed class SpectatorAction
     {
@@ -287,7 +287,7 @@ namespace NimbleFox.Multiplayer
         public object Data { get; internal set; }
     }
 
-    /// <summary>a room that takes spectators' actions: at most <c>MaxBytes</c> of JSON each, one per
+    /// <summary>A room that takes spectators' actions: at most <c>MaxBytes</c> of JSON each, one per
     /// <c>IntervalMs</c> per spectator.</summary>
     public sealed class SpectatorActionLimits
     {

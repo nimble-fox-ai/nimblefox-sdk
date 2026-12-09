@@ -48,7 +48,7 @@ export type RoomInfo = {
   rejoined: boolean;
   server?: string;
   mineVersion?: { from: number; to: number };
-  /**: the room takes spectators' actions, at most `maxBytes` of JSON each, one per `intervalMs` per spectator. */
+  /** The room takes spectators' actions, at most `maxBytes` of JSON each, one per `intervalMs` per spectator. */
   spectatorActions?: { maxBytes: number; intervalMs: number };
 };
 /** room.endMatch's result: the winner's player id, and scores by player id. */
@@ -61,7 +61,7 @@ type Msg = Record<string, any> & { type: string };
 /** What `net` raises for each snapshot it delivers. */
 /** room.on("event"): another player's `room.send` (`from` is their id), or the room's own (`from` "server"). */
 export type RoomEvent = { type: string; from: string; data: unknown };
-/**: a spectator's action, as the room's host gets it: `from` is the spectator's tag in this room (never who). */
+/** A spectator's action, as the room's host gets it: `from` is the spectator's tag in this room (never who). */
 export type SpectatorAction = { from: string; type: string; data: unknown };
 /** room.on("solo"): the game plays without a room; `kind` is how (the manifest's `solo`, or the lobby's choice). */
 export type SoloEvent = { mode: string | null; kind: "solo" | "bots" | "practice" };
@@ -379,9 +379,9 @@ class Core {
   privateValue: unknown;
   /** Pending setSharedIf answers, with the connection epoch each was sent in. */
   #applied = new Map<string, { done: (ok: boolean) => void; epoch: number }>();
-  /**: the host's moderation calls waiting for the room's answer, with the connection epoch each went out on. */
+  /** The host's moderation calls waiting for the room's answer, with the connection epoch each went out on. */
   #moderations = new Map<string, { resolve: (done: boolean) => void; reject: (error: NimbleError) => void; epoch: number }>();
-  /**: when this spectator last posted an action; the SDK keeps exactly 5 s from it. */
+  /** When this spectator last posted an action; the SDK keeps exactly 5 s from it. */
   lastActionAt = -Infinity;
   /**
    * One more each time the connection requests went out on is lost: a socket closing to reconnect (direct), or the
@@ -1254,7 +1254,7 @@ class Core {
     this.#applied.set(requestId, { done, epoch: this.#epoch });
   }
 
-  /**: a moderation call waiting for the room's `applied` (or refusal) with its requestId. */
+  /** A moderation call waiting for the room's `applied` (or refusal) with its requestId. */
   addModeration(requestId: string, resolve: (done: boolean) => void, reject: (error: NimbleError) => void): void {
     this.#moderations.set(requestId, { resolve, reject, epoch: this.#epoch });
   }
@@ -1581,18 +1581,18 @@ class RoomApi extends Emitter {
     return { ok: true };
   }
 
-  /**: the host mutes a spectator by its tag (an action's `from`): true when the room did, false for a tag it
+  /** The host mutes a spectator by its tag (an action's `from`): true when the room did, false for a tag it
    *  has no spectator for. */
   muteSpectator(id: string): Promise<boolean> {
     return this.#moderate("mute", id);
   }
 
-  /**: the host lets a muted spectator act again. */
+  /** The host lets a muted spectator act again. */
   unmuteSpectator(id: string): Promise<boolean> {
     return this.#moderate("unmute", id);
   }
 
-  /**: the host drops a spectator from the room for the room's life. */
+  /** The host drops a spectator from the room for the room's life. */
   dropSpectator(id: string): Promise<boolean> {
     return this.#moderate("drop", id);
   }
@@ -1861,7 +1861,7 @@ class MpApi extends Emitter {
     return this.#seat("joinRoom", { code });
   }
 
-  /**: watches the room of a code as a spectator (a stream's viewer); `ready` follows. A spectator sees what
+  /** Watches the room of a code as a spectator (a stream's viewer); `ready` follows. A spectator sees what
    *  players see and, where the mode has `spectatorActions`, sends the host actions with room.sendAction. */
   watchRoom(code: string): Promise<MpRoom> {
     return this.#seat("watchRoom", { code });
