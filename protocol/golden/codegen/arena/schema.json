@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "constants": { "MAX_HP": 100, "RESPAWN_SECONDS": 2.5, "FRIENDLY_FIRE": false },
+  "lists": { "weapons": ["blaster", "shotgun", "rail"] },
+  "inputs": {
+    "move": "vec2",
+    "aim": "float(0.01)",
+    "fire": "bool",
+    "weapon": "preset(weapons)"
+  },
+  "state": {
+    "tick": "int(0, 2147483647)",
+    "players": {
+      "map": { "object": { "pos": "vec2", "hp": "int(0, 100)", "team": "enum[red, blue]", "facing": "quat" } },
+      "max": 16
+    },
+    "pickups": { "array": { "object": { "at": "vec3", "kind": "preset(weapons)" } }, "max": 8 }
+  },
+  "events": {
+    "hit": { "target": "id", "dmg": "int(0, 100)" },
+    "respawn": { "who": "id", "at": "vec3" }
+  },
+  "movement": { "model": "TopDown2D", "params": { "maxSpeed": 6, "accel": 40, "decel": 30 } }
+}

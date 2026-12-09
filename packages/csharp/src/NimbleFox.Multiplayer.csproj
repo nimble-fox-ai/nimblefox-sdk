@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The C# core of the Nimble Fox multiplayer SDK: plain netstandard2.1 with no UnityEngine and no package
+       dependency, so the same sources build here, in the tests and inside Unity (packages/unity copies them). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>2.0.0</Version>
+    <AssemblyName>NimbleFox.Multiplayer</AssemblyName>
+    <RootNamespace>NimbleFox.Multiplayer</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageId>NimbleFox.Multiplayer</PackageId>
+    <Authors>Nimble Fox Oy</Authors>
+    <Company>Nimble Fox Oy</Company>
+    <Description>The C# core of the Nimble Fox multiplayer SDK: rooms, the wire protocol, lockstep, prediction and clock sync for games on Nimble Fox.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/nimble-fox-ai/nimblefox-sdk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nimble-fox-ai/nimblefox-sdk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>nimblefox;multiplayer;games;unity;netcode;lockstep</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

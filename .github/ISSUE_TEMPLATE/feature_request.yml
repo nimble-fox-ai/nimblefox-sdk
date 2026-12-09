@@ -1,0 +1,21 @@
+name: Feature request
+description: Something the SDK should do, or a platform feature it should cover.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to do
+      description: The game or the feature you're building, and what's missing or hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: The API or behaviour you have in mind, if you have one.
+  - type: textarea
+    id: porting
+    attributes:
+      label: Porting from another service?
+      description: If you're converting a game that uses Steamworks, Epic Online Services, Photon, PlayFab, Firebase or another service, say which features you need.

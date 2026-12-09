@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/multiplayer.schema.json",
+  "format": 1,
+  "sdk": "2.0.0",
+  "architecture": "turns-live",
+  "solo": "bots",
+  "modes": [{ "id": "table", "architecture": "turns-live", "minPlayers": 2, "maxPlayers": 4, "label": "Table", "start": "host" }]
+}

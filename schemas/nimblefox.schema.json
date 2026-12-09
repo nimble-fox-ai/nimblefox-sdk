@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/nimblefox.schema.json",
+  "title": "nimblefox.json",
+  "description": "A Nimble Fox HTML5 game's settings, beside its index.html (or at the project's root, where the nimblefox CLI reads it and adds it to a build that has none). The file must be one JSON object; keys not listed here are ignored. Nimble Fox's own checks decide what a build may hold: where this schema and they differ, theirs count.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "This schema's address, for editors. Nimble Fox ignores it.",
+      "type": "string"
+    },
+    "format": {
+      "description": "The file's format. `nimblefox init` writes 1.",
+      "const": 1
+    },
+    "runtime": {
+      "description": "The kind of game: an HTML5 build. `nimblefox init` writes \"html5\".",
+      "const": "html5"
+    },
+    "orientation": {
+      "description": "How the game is played on a phone: \"both\", \"landscape\" or \"portrait\". `nimblefox deploy` sends it when a new game is created; any other value is left out rather than refused.",
+      "enum": ["both", "landscape", "portrait"]
+    },
+    "title": {
+      "description": "The game's title for `nimblefox deploy` when it creates the game, trimmed and cut to 80 characters. Without it the CLI uses index.html's <title>, then the folder's name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "build": {
+      "description": "The build folder, relative to the project and inside it, that `nimblefox dev`, `test` and `deploy` serve and upload. A --dir flag overrides it. Without either the CLI uses dist/ when it holds an index.html, else the project's folder.",
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "description": "The site the nimblefox CLI talks to for this project, written by `nimblefox init` only when it isn't the default, https://nimblefox.ai.",
+      "type": "string",
+      "format": "uri"
+    },
+    "social": {
+      "description": "The game's hosted leaderboards. A block that breaks a rule fails the upload with MANIFEST_INVALID, naming the first field that broke it.",
+      "type": "object",
+      "properties": {
+        "leaderboards": {
+          "description": "At most 20 boards. The game posts scores to them by id with the SDK's `leaderboards.submit`. Each `id` must be unique among the boards, which this schema can't check.",
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The board's id: 1 to 64 letters, digits, `_`, `:` or `-`, unique among the boards.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_:-]{1,64}$"
+              },
+              "order": {
+                "description": "\"desc\" when a higher score is better, \"asc\" when a lower one is.",
+                "enum": ["asc", "desc"]
+              },
+              "bounds": {
+                "description": "The lowest and highest score the board takes; a score outside them is refused. `min` must be at most `max`, which this schema can't check.",
+                "type": "object",
+                "properties": {
+                  "min": { "description": "The lowest score the board takes.", "type": "number" },
+                  "max": { "description": "The highest score the board takes.", "type": "number" }
+                },
+                "required": ["min", "max"]
+              },
+              "perSecond": {
+                "description": "Refuses a score above `perSecond` times the seconds since the player's previous score on this board; their first score isn't capped.",
+                "type": "number",
+                "minimum": 0
+              },
+              "format": {
+                "description": "How scores read, up to 64 characters. Only \"int\" is enforced: such a board refuses scores that aren't whole numbers.",
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": ["id", "order", "bounds"]
+          }
+        },
+        "ghosts": {
+          "description": "Ghost tracks, each named by the id of one of `leaderboards`, whose order and bounds it takes. A name that isn't a board's id is refused, which this schema can't check.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,64}$" }
+        }
+      }
+    },
+    "player": {
+      "description": "true asks for player services for this version: who is playing (`player.get()`), per-game data and achievements. Any other value declares nothing. Without it, `player.get()` gives a local stand-in.",
+      "type": "boolean"
+    },
+    "achievements": {
+      "description": "At most 100 achievements, read only beside \"player\": true (otherwise the key is ignored). Ids must be unique, which this schema can't check. A block that breaks a rule fails the upload with MANIFEST_INVALID.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The id `achievements.unlock` and `achievements.progress` name: 1 to 64 letters, digits, `_`, `:` or `-`.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_:-]{1,64}$"
+          },
+          "title": {
+            "description": "1 to 60 characters of plain text: no control characters and no bidirectional marks, overrides or isolates.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]*$"
+          },
+          "description": {
+            "description": "At most 160 characters of plain text, as for `title`.",
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]*$"
+          },
+          "hidden": {
+            "description": "true keeps the title and description out of lists until the player unlocks it. Default false.",
+            "type": "boolean"
+          },
+          "goal": {
+            "description": "The progress value that unlocks it: a whole number from 1 to 1,000,000. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": ["id", "title"]
+      }
+    }
+  }
+}

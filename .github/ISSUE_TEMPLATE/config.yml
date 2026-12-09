@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/nimble-fox-ai/nimblefox-sdk/security/advisories/new
+    about: Please report vulnerabilities privately, not in an issue.
+  - name: Help with your account or a game on Nimble Fox
+    url: https://nimblefox.ai
+    about: For questions about the platform rather than the SDK, contact Nimble Fox's support at support@nimblefox.ai.

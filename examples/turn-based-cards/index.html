@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suit or Number</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #14301f; color: #eef3ea; font: 16px system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  button, input { font: inherit; min-height: 44px; border-radius: 8px; border: 0; padding: 0 14px; }
+  button { background: #ffd166; color: #14301f; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input { width: 7em; text-transform: uppercase; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card { display: inline-grid; place-items: center; background: #fff; color: #222; min-width: 56px; min-height: 80px; border-radius: 8px; font-size: 22px; font-weight: 700; }
+  .red { color: #c1121f; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suit or Number</h1>
+  <p id="status">Connecting…</p>
+  <div id="menu" class="row" hidden>
+    <button id="create">Create room</button>
+    <input id="code" placeholder="Code" maxlength="6" aria-label="Room code">
+    <button id="join">Join</button>
+  </div>
+  <div id="lobby" class="row" hidden>
+    <button id="start">Start</button>
+    <button id="copy">Copy invite link</button>
+  </div>
+  <div id="table" hidden>
+    <p>Play a card of the same suit or number as the top card, or draw. Empty your hand first to win.</p>
+    <div class="row"><span id="top" class="card"></span> <span id="turn"></span></div>
+    <p id="counts"></p>
+    <div id="hand" class="row"></div>
+    <div class="row"><button id="draw">Draw</button></div>
+  </div>
+  <div id="over" class="row" hidden><button id="again">Play again</button></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

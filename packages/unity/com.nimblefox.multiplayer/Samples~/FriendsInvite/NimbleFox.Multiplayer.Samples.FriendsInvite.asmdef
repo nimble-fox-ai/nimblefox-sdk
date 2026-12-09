@@ -1,0 +1,17 @@
+{
+    "name": "NimbleFox.Multiplayer.Samples.FriendsInvite",
+    "rootNamespace": "NimbleFox.Multiplayer.Samples",
+    "references": [
+        "NimbleFox.Multiplayer",
+        "NimbleFox.Multiplayer.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

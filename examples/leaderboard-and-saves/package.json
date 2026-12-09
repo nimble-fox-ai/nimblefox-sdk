@@ -1,0 +1,15 @@
+{
+  "name": "nimblefox-example-leaderboard-and-saves",
+  "private": true,
+  "description": "A Nimble Fox SDK example. Copy the folder, run npm install and npm run copy-sdk, then npx nimblefox dev.",
+  "license": "MIT",
+  "scripts": {
+    "copy-sdk": "node -e \"const fs=require('fs');const repo='../../packages/js/dist/nimblefox.js';fs.copyFileSync(fs.existsSync(repo)?repo:require.resolve('@nimblefox/sdk/nimblefox.js'),'nimblefox.js')\"",
+    "dev": "npx nimblefox dev",
+    "test": "npx nimblefox test",
+    "deploy": "npx nimblefox deploy"
+  },
+  "devDependencies": {
+    "@nimblefox/sdk": "^2.0.0"
+  }
+}

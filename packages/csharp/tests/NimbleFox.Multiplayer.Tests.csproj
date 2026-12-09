@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests of the C# SDK core: dotnet test packages/csharp/tests. Package versions are pinned exactly. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefaultItemExcludes>$(DefaultItemExcludes);codegen/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/NimbleFox.Multiplayer.csproj" />
+    <ProjectReference Include="codegen/minimal/GoldenMinimal.csproj" Aliases="GoldenMinimal" />
+    <ProjectReference Include="codegen/arena/GoldenArena.csproj" Aliases="GoldenArena" />
+    <ProjectReference Include="codegen/party/GoldenParty.csproj" Aliases="GoldenParty" />
+  </ItemGroup>
+</Project>

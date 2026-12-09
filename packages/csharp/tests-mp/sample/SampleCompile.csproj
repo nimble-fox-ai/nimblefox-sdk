@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the Unity package's Friends' invite sample against Unity's engine assemblies from $(UNITY_MANAGED), without starting Unity. ../MpSampleTests.cs builds it, and skips when UNITY_MANAGED isn't set. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>NimbleFox.Multiplayer.SampleCompile</AssemblyName>
+    <UnityManaged Condition="'$(UnityManaged)' == ''">$(UNITY_MANAGED)</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/NimbleFox.Multiplayer.csproj" />
+    <Compile Include="../../../unity/com.nimblefox.multiplayer/Runtime/*.cs;../../../unity/com.nimblefox.multiplayer/Runtime/Transport/*.cs" />
+    <Compile Include="../../../unity/com.nimblefox.multiplayer/Samples~/FriendsInvite/**/*.cs" />
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(UnityManaged)/UnityEngine/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(UnityManaged)/UnityEngine/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(UnityManaged)/UnityEngine/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

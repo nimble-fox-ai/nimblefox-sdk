@@ -1,0 +1,5 @@
+{
+  "format": 1,
+  "inputs": { "fire": "bool" },
+  "state": { "score": "int(0, 1000)" }
+}

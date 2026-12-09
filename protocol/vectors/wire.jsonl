@@ -1,0 +1,76 @@
+{"id":"WIRE-0001","op":"batch.encode","frames":["010001000000000001"],"expect":{"ok":true,"messages":["09000000010001000000000001"]},"note":"one frame"}
+{"id":"WIRE-0002","op":"batch.encode","frames":["010001000000000001","02010200010000006162","0100010000000000020304"],"expect":{"ok":true,"messages":["090000000100010000000000010a000000020102000100000061620b0000000100010000000000020304"]},"note":"frames of one task share a message"}
+{"id":"WIRE-0003","op":"batch.encode","frames":["010001000000000001","02010200010000006162","0100010000000000020304"],"cap":30,"expect":{"ok":true,"messages":["090000000100010000000000010a00000002010200010000006162","0b0000000100010000000000020304"]},"note":"split in order when the next record would pass the cap"}
+{"id":"WIRE-0004","op":"batch.encode","frames":["010001000000000001","02010200010000006162"],"cap":27,"expect":{"ok":true,"messages":["090000000100010000000000010a00000002010200010000006162"]},"note":"exactly the cap"}
+{"id":"WIRE-0005","op":"batch.encode","frames":["0100010000000000020304"],"cap":14,"expect":{"ok":false,"code":"TOO_LARGE"},"note":"one frame over the cap"}
+{"id":"WIRE-0006","op":"batch.encode","frames":[["0402010000000000ffff",{"zeros":65522}]],"expect":{"ok":true,"messageLengths":[65536]},"note":"a 64 KiB message"}
+{"id":"WIRE-0007","op":"batch.encode","frames":[["0402010000000000ffff",{"zeros":65523}]],"expect":{"ok":false,"code":"TOO_LARGE"},"note":"over the 64 KiB frame cap"}
+{"id":"WIRE-0008","op":"batch.encode","frames":[["0201010001000000",{"zeros":16384}],["0201010001000000",{"zeros":16384}],["0201010001000000",{"zeros":16384}],["0201010001000000",{"zeros":16384}],["0201010001000000",{"zeros":16384}]],"expect":{"ok":true,"messageLengths":[49188,32792]},"note":"five 16 KiB messages need two socket messages"}
+{"id":"WIRE-0009","op":"batch.decode","bytes":"090000000100010000000000010a00000002010200010000006162","expect":{"ok":true,"frames":["010001000000000001","02010200010000006162"]}}
+{"id":"WIRE-0010","op":"batch.decode","bytes":"0b0000000100010000000000020304","expect":{"ok":true,"frames":["0100010000000000020304"]}}
+{"id":"WIRE-0011","op":"batch.decode","bytes":"","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"empty message"}
+{"id":"WIRE-0012","op":"batch.decode","bytes":"00000000","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"zero-length record"}
+{"id":"WIRE-0013","op":"batch.decode","bytes":"0a000000010001000000000001","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"truncated record"}
+{"id":"WIRE-0014","op":"batch.decode","bytes":"090000000100010000000000010900","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"truncated length"}
+{"id":"WIRE-0015","op":"batch.decode","bytes":["fcff0000","0402010000000000ffff",{"zeros":65522}],"expect":{"ok":true,"frameLengths":[65532]},"note":"exactly 64 KiB"}
+{"id":"WIRE-0016","op":"batch.decode","bytes":["fdff0000","0402010000000000ffff",{"zeros":65523}],"expect":{"ok":false,"code":"TOO_LARGE"},"note":"a message over 64 KiB is refused before parsing"}
+{"id":"WIRE-0017","op":"text.decode","text":["{\"type\":\"nf:room:ping\",\"protocol\":1,\"t\":1,\"pad\":\"",{"repeat":"x","times":65485},"\"}"],"expect":{"ok":true,"type":"nf:room:ping"},"note":"exactly 64 KiB"}
+{"id":"WIRE-0018","op":"text.decode","text":["{\"type\":\"nf:room:ping\",\"protocol\":1,\"t\":1,\"pad\":\"",{"repeat":"x","times":65486},"\"}"],"expect":{"ok":false,"code":"TOO_LARGE"},"note":"over 64 KiB"}
+{"id":"WIRE-0019","op":"text.decode","text":["{\"type\":\"nf:room:ping\",\"protocol\":1,\"t\":1,\"pad\":\"",{"repeat":"é","times":32743},"\"}"],"expect":{"ok":false,"code":"TOO_LARGE"},"note":"the cap counts UTF-8 bytes, not characters"}
+{"id":"WIRE-0020","op":"text.decode","text":["{not json"],"expect":{"ok":false,"code":"BAD_REQUEST"}}
+{"id":"WIRE-0021","op":"text.decode","text":["[1,2]"],"expect":{"ok":false,"code":"BAD_REQUEST"},"note":"not an object"}
+{"id":"WIRE-0022","op":"ack.encode","acks":[{"channel":1,"upToSeq":5},{"channel":7,"upToSeq":4294967295}],"expect":{"hex":"0100050000000700ffffffff"}}
+{"id":"WIRE-0023","op":"ack.decode","hex":"0100050000000700ffffffff","expect":{"ok":true,"acks":[{"channel":1,"upToSeq":5},{"channel":7,"upToSeq":4294967295}]}}
+{"id":"WIRE-0024","op":"ack.decode","hex":"02000a000000","expect":{"ok":true,"acks":[{"channel":2,"upToSeq":10}]}}
+{"id":"WIRE-0025","op":"ack.decode","hex":"","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"empty"}
+{"id":"WIRE-0026","op":"ack.decode","hex":"0100050000","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"not a multiple of 6"}
+{"id":"WIRE-0027","op":"ack.decode","hex":"070005000000010005000000","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"channels out of order"}
+{"id":"WIRE-0028","op":"ack.decode","hex":"010005000000010006000000","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"duplicate channel"}
+{"id":"WIRE-0029","op":"ack.decode","hex":"000005000000","expect":{"ok":false,"code":"BAD_REQUEST"},"note":"channel 0"}
+{"id":"WIRE-0030","op":"upgrade","url":"/g/abc/r/r_8f2","protocols":["nf-mp-v1","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"],"supported":[1],"expect":{"ok":true,"protocol":1,"subprotocol":"nf-mp-v1","ticket":"eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"}}
+{"id":"WIRE-0031","op":"upgrade","url":"/r/r_8f2","protocols":["eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl","nf-mp-v1"],"supported":[1],"expect":{"ok":true,"protocol":1,"subprotocol":"nf-mp-v1","ticket":"eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"},"note":"order of the offer doesn't matter"}
+{"id":"WIRE-0032","op":"upgrade","url":"/r/r_8f2","protocols":["nf-mp-v1","nf-mp-v2","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"],"supported":[1,2],"expect":{"ok":true,"protocol":2,"subprotocol":"nf-mp-v2","ticket":"eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"},"note":"highest common protocol"}
+{"id":"WIRE-0033","op":"upgrade","url":"/r/r_8f2","protocols":["nf-mp-v1","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"],"supported":[1,2],"expect":{"ok":true,"protocol":1,"subprotocol":"nf-mp-v1","ticket":"eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"},"note":"protocol"}
+{"id":"WIRE-0034","op":"upgrade","url":"/r/r_8f2","protocols":["nf-mp-v3","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"],"supported":[1,2],"expect":{"ok":false,"code":"UNSUPPORTED_PROTOCOL"}}
+{"id":"WIRE-0035","op":"upgrade","url":"/r/r_8f2","protocols":["nf-mp-v1"],"supported":[1],"expect":{"ok":false,"code":"no_ticket"}}
+{"id":"WIRE-0036","op":"upgrade","url":"/r/r_8f2?ticket=eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl","protocols":["nf-mp-v1"],"supported":[1],"expect":{"ok":false,"code":"ticket_in_query"},"note":""}
+{"id":"WIRE-0037","op":"upgrade","url":"/r/r_8f2?x=1","protocols":["nf-mp-v1","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl"],"supported":[1],"expect":{"ok":false,"code":"ticket_in_query"},"note":"no query string at all on room URLs"}
+{"id":"WIRE-0038","op":"upgrade","url":"/r/r_8f2","protocols":["nf-mp-v1","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJl","eyJhbGciOiJFZERTQSIsImtpZCI6ImsxIn0.eyJqdGkiOiJ4In0.c2lnbmF0dXJlx"],"supported":[1],"expect":{"ok":false,"code":"BAD_REQUEST"},"note":"two tickets"}
+{"id":"WIRE-0039","op":"close","code":1000,"expect":{"reason":"normal","reconnect":false,"backoff":false}}
+{"id":"WIRE-0040","op":"close","code":1006,"expect":{"reason":"abnormal","reconnect":true,"backoff":false}}
+{"id":"WIRE-0041","op":"close","code":1009,"expect":{"reason":"too_large","reconnect":false,"backoff":false}}
+{"id":"WIRE-0042","op":"close","code":1011,"expect":{"reason":"server_error","reconnect":true,"backoff":false}}
+{"id":"WIRE-0043","op":"close","code":1012,"expect":{"reason":"service_restart","reconnect":true,"backoff":false}}
+{"id":"WIRE-0044","op":"close","code":4000,"expect":{"reason":"room_closed","reconnect":false,"backoff":false}}
+{"id":"WIRE-0045","op":"close","code":4001,"expect":{"reason":"ticket_refused","reconnect":false,"backoff":false}}
+{"id":"WIRE-0046","op":"close","code":4003,"expect":{"reason":"kicked","reconnect":false,"backoff":false}}
+{"id":"WIRE-0047","op":"close","code":4008,"expect":{"reason":"slow_reader","reconnect":true,"backoff":false}}
+{"id":"WIRE-0048","op":"close","code":4009,"expect":{"reason":"superseded","reconnect":false,"backoff":false}}
+{"id":"WIRE-0049","op":"limit","name":"roomFrameCapBytes","value":65536}
+{"id":"WIRE-0050","op":"limit","name":"maxMessageBytes","value":16384}
+{"id":"WIRE-0051","op":"limit","name":"socialChunkBytes","value":16384}
+{"id":"WIRE-0052","op":"limit","name":"ghostMaxBytes","value":65536}
+{"id":"WIRE-0053","op":"limit","name":"snapshotMaxBytes","value":262144}
+{"id":"WIRE-0054","op":"limit","name":"maxMessagesPerSecond","value":60}
+{"id":"WIRE-0055","op":"limit","name":"maxInputHz","value":60}
+{"id":"WIRE-0056","op":"limit","name":"backpressureUnreliableBytes","value":65536}
+{"id":"WIRE-0057","op":"limit","name":"backpressureReliableBytes","value":262144}
+{"id":"WIRE-0058","op":"limit","name":"outboundQueueBytes","value":262144}
+{"id":"WIRE-0059","op":"limit","name":"heartbeatIntervalMs","value":20000}
+{"id":"WIRE-0060","op":"limit","name":"pongDeadlineMs","value":10000}
+{"id":"WIRE-0061","op":"limit","name":"reconnectMinMs","value":250}
+{"id":"WIRE-0062","op":"limit","name":"reconnectMaxMs","value":10000}
+{"id":"WIRE-0063","op":"limit","name":"seatHeldMs","value":120000}
+{"id":"WIRE-0064","op":"limit","name":"ticketLifetimeS","value":60}
+{"id":"WIRE-0065","op":"limit","name":"clockSkewS","value":5}
+{"id":"WIRE-0066","op":"limit","name":"reservationGraceS","value":5}
+{"id":"WIRE-0067","op":"limit","name":"maxReservationsPerPrincipal","value":3}
+{"id":"WIRE-0068","op":"limit","name":"paletteSize","value":12}
+{"id":"WIRE-0069","op":"limit","name":"requestTimeoutMs","value":10000}
+{"id":"WIRE-0070","op":"close","code":1001,"expect":{"reason":"going_away","reconnect":true,"backoff":false},"note":""}
+{"id":"WIRE-0071","op":"close","code":1005,"expect":{"reason":"no_status","reconnect":true,"backoff":false},"note":""}
+{"id":"WIRE-0072","op":"close","code":1013,"expect":{"reason":"try_again_later","reconnect":true,"backoff":true},"note":""}
+{"id":"WIRE-0073","op":"close","code":1002,"expect":{"reason":"unknown","reconnect":false,"backoff":false},"note":""}
+{"id":"WIRE-0074","op":"close","code":1008,"expect":{"reason":"unknown","reconnect":false,"backoff":false},"note":""}
+{"id":"WIRE-0075","op":"close","code":4002,"expect":{"reason":"unknown","reconnect":false,"backoff":false},"note":""}
+{"id":"WIRE-0076","op":"close","code":4999,"expect":{"reason":"unknown","reconnect":false,"backoff":false},"note":""}

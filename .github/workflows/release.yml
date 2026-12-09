@@ -1,0 +1,68 @@
+name: Release
+
+# Runs when a maintainer pushes a version tag, such as v2.1.0. Publishing to npm needs the NPM_TOKEN secret and to
+# NuGet the NUGET_API_KEY secret; without them those steps are skipped and the GitHub release still carries the files.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+      HAS_NUGET_KEY: ${{ secrets.NUGET_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - run: npm ci
+      - name: The tag matches every package's version
+        run: node scripts/check-versions.mjs --tag "$GITHUB_REF_NAME"
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+      - run: dotnet test packages/csharp/tests
+      - run: dotnet test packages/csharp/tests-json
+      - run: dotnet test packages/csharp/tests-mp
+
+      - name: Pack
+        run: |
+          mkdir -p out
+          npm pack --workspace @nimblefox/sdk --pack-destination out
+          dotnet pack packages/csharp/src -c Release -o out
+          (cd packages/js/dist && zip -qr "$GITHUB_WORKSPACE/out/nimblefox-sdk-browser-${GITHUB_REF_NAME}.zip" nimblefox.js nimblefox.d.ts nimble-multiplayer.js nimble-multiplayer.d.ts nimble-player.js nimble-player.d.ts)
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > out/notes.md
+
+      - name: Publish to npm
+        if: env.HAS_NPM_TOKEN == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace @nimblefox/sdk --provenance --access public --tag "$(node scripts/npm-dist-tag.mjs "$GITHUB_REF_NAME")"
+
+      - name: Publish to NuGet
+        if: env.HAS_NUGET_KEY == 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file out/notes.md $prerelease \
+            out/*.tgz out/*.nupkg out/*.zip

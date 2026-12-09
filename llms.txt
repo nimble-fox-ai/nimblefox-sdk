@@ -1,0 +1,32 @@
+# Nimble Fox SDK
+
+> The Nimble Fox SDK lets games use the Nimble Fox platform (nimblefox.ai): real-time multiplayer with no server code, hosted leaderboards, cloud saves, players and achievements, and in-game purchases. It ships as the npm package @nimblefox/sdk (JavaScript and TypeScript, plus drop-in ES module files for games without a bundler), the NuGet package NimbleFox.Multiplayer (C#), and Unity packages. Games run on Nimble Fox in a sandboxed frame that reaches only their own files; the SDK talks to the page around the game. Publish with `npx nimblefox deploy`.
+
+HTML5 games (any engine that exports to the web, including Godot 4 single-threaded exports) get multiplayer, leaderboards, saves and the ready signal. Unity WebGL uploads get saves and the ready signal; multiplayer and leaderboards for them are not available yet. Native desktop builds and DRM are coming. Player services and in-game purchases are in preview. To convert an existing game, follow docs/porting.md step by step.
+
+## Docs
+
+- [Getting started](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/getting-started.md): from nothing to a play link, with a leaderboard and saves
+- [Converting an existing game](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/porting.md): the step-by-step procedure for coding agents, with a service mapping table and a checklist
+- [Publishing](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/publishing.md): the nimblefox CLI (dev, test, deploy) and nimblefox.json
+- [Hosting rules](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/hosting.md): the sandbox, the ready signal, allowed file types and size limits
+- [Multiplayer](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/multiplayer.md): multiplayer.json, rooms, invites, lobbies, matches, shared state, turns, lockstep, persistent servers
+- [Leaderboards](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/leaderboards.md): declaring boards, submitting scores, reading boards
+- [Saves](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/saves.md): the saves module, localStorage, the nf:save messages, Unity PlayerPrefs
+- [Players and achievements](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/players-and-achievements.md): who is playing, sign-in, per-player data, achievements (preview)
+- [In-game purchases](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/store.md): nimblefox-store.json and the store module (preview)
+- [Errors](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/errors.md): every error code and whether to retry it
+
+## Engines and packages
+
+- [Unity](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/unity.md): the Unity packages and publishing Unity WebGL builds
+- [C#](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/csharp.md): the NimbleFox.Multiplayer NuGet package
+- [@nimblefox/sdk](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/packages/js/README.md): npm package entry points and examples
+- [JSON Schemas](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/schemas/README.md): schemas for nimblefox.json, multiplayer.json and nimblefox-store.json
+- [Examples](https://github.com/nimble-fox-ai/nimblefox-sdk/tree/main/examples): small complete games (leaderboard and saves, multiplayer quickstart, turn-based cards)
+- [Protocol vectors](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/protocol/vectors/README.md): the shared test vectors both SDKs run
+
+## Optional
+
+- [Repository README](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/README.md): install, quickstart and the feature support matrix
+- [Nimble Fox docs for agents](https://nimblefox.ai/docs/agents): the platform's own documentation, creator API and MCP server

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The game says when it is ready (after its save has loaded), so the page waits for it. -->
+<meta name="nimble-loaded" content="manual">
+<title>Tap Ten</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1530; color: #ece8ff; font: 16px system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
+  button { font: inherit; min-height: 44px; border-radius: 8px; border: 0; padding: 0 16px; background: #ff7a59; color: #1b1530; cursor: pointer; }
+  #field { position: relative; height: 260px; border-radius: 12px; background: #2a2148; overflow: hidden; touch-action: manipulation; }
+  #target { position: absolute; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; }
+  ol { padding-left: 1.6em; }
+  .you { font-weight: 700; color: #ffd166; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tap Ten</h1>
+  <p>Tap the dot as often as you can in ten seconds.</p>
+  <p id="progress"></p>
+  <p><button id="start">Start</button> <span id="info"></span></p>
+  <div id="field"><button id="target" aria-label="Target" hidden></button></div>
+  <h2>Top 10</h2>
+  <ol id="board"></ol>
+  <p id="saved"></p>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

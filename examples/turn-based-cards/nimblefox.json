@@ -1,0 +1,7 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/nimblefox.schema.json",
+  "format": 1,
+  "runtime": "html5",
+  "orientation": "both",
+  "title": "Suit or Number"
+}

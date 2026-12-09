@@ -1,0 +1,14 @@
+{
+  "name": "com.nimblefox.purchasing",
+  "version": "2.0.0",
+  "displayName": "Nimble Fox Purchasing",
+  "description": "In-game purchases through Nimble Fox's store, for games played on Nimble Fox: consumables, non-consumables and a game's own coins, named as in Unity IAP.",
+  "unity": "6000.0",
+  "dependencies": {},
+  "author": {
+    "name": "Nimble Fox Oy",
+    "url": "https://nimblefox.ai"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/unity.md"
+}

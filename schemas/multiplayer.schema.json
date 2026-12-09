@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/multiplayer.schema.json",
+  "title": "multiplayer.json",
+  "description": "An uploaded HTML5 game's online play on Nimble Fox, beside its index.html: the SDK's version and the room modes. A version with a valid file plays online; an invalid one fails the upload with MANIFEST_INVALID, naming the first field that broke a rule. The file is at most 1 MiB of UTF-8 JSON. Uploaded games play in relay rooms only (`sync`, `turns-live`, `lockstep`), through the page's bridge, so `ranked`, `validator`, `quickPlay`, `social` and `transport: \"direct\"` are refused. Nimble Fox's own checks decide: where this schema and they differ, theirs count. Keys not listed here are ignored.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "This schema's address, for editors. Nimble Fox ignores it.",
+      "type": "string"
+    },
+    "format": {
+      "description": "The file's format: 1.",
+      "const": 1
+    },
+    "sdk": {
+      "description": "The version of the SDK the game ships, such as \"2.0.0\": three whole numbers of up to 6 digits. This SDK is 2.x.",
+      "type": "string",
+      "pattern": "^2\\.[0-9]{1,6}\\.[0-9]{1,6}$"
+    },
+    "architecture": {
+      "description": "The game's room architecture: \"sync\" (shared state and messages), \"turns-live\" (turn-based, everyone online) or \"lockstep\" (inputs in step). Rooms relay messages between the players' pages, with no server code.",
+      "enum": ["sync", "turns-live", "lockstep"]
+    },
+    "solo": {
+      "description": "How the game plays without a room: \"solo\" (the same game alone), \"bots\" or \"practice\".",
+      "enum": ["solo", "bots", "practice"]
+    },
+    "modes": {
+      "description": "The game's room modes, at least one. Each `id` must be unique, and the modes use at most two architectures between them, which this schema can't check.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/mode" }
+    },
+    "quickPhrases": {
+      "description": "At most 20 phrases players may send in the room chat, each 1 to 40 characters and not blank. A phrase the platform's word filter refuses is left out, not an error.",
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S" }
+    },
+    "servers": {
+      "description": "Persistent servers: worlds that live on between sessions, which anyone can list and join (`mp.listServers`, `mp.joinServer`). A game may list 4 on the free plan and 16 on Pro.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "The id of the mode the servers run, which must be a `sync` mode of `modes` (this schema can't check that).",
+          "type": "string"
+        },
+        "stateVersion": {
+          "description": "A whole number from 0 to raise when the world's shape changes: a server that wakes on another `stateVersion` raises `migrate` in its first host's game, and a player's older saved state comes with `mineVersion` in `ready`'s info.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "list": {
+          "description": "1 to 16 servers, each with a unique `id` (which this schema can't check).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "1 to 32 lowercase letters, digits or `-`.",
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,32}$"
+              },
+              "name": {
+                "description": "The name players see: 1 to 40 characters, not blank, and one the platform's word filter takes.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "maxPlayers": {
+                "description": "Players a server holds at once: 1 to 16.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "region": {
+                "description": "Optional: where the server runs, three lowercase letters.",
+                "type": "string",
+                "pattern": "^[a-z]{3}$"
+              }
+            },
+            "required": ["id", "name", "maxPlayers"],
+            "additionalProperties": false
+          }
+        },
+        "sleepAfterMinutes": {
+          "description": "Whole minutes an empty server waits before it saves its world and sleeps: 1 to 1440, default 10.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "drainMinutes": {
+          "description": "Whole minutes a server keeps its room after a new version is published, taking no new joins, before it closes with \"updated\": 1 to 1440, default 30.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        }
+      },
+      "required": ["mode", "stateVersion", "list"],
+      "additionalProperties": false
+    },
+    "social": {
+      "description": "Refused in an uploaded game's multiplayer.json: declare leaderboards in nimblefox.json.",
+      "not": {}
+    },
+    "explain": {
+      "description": "Free text kept with the file. The platform checks only that it is a string.",
+      "type": "string"
+    },
+    "cannot": {
+      "description": "Free text lines kept with the file. The platform checks only that they are strings.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "upgradeTo": {
+      "description": "Kept with the file. The platform checks only its shape: null, or an architecture id and an `offer` string.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "properties": {
+            "architecture": {
+              "description": "An architecture id.",
+              "enum": ["none", "social", "turns-async", "turns-live", "sync", "script", "lockstep", "world", "unity-server"]
+            },
+            "offer": { "description": "Free text.", "type": "string" }
+          },
+          "required": ["architecture", "offer"]
+        }
+      ]
+    }
+  },
+  "required": ["format", "sdk", "architecture", "solo", "modes"],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_:-]{1,64}$"
+    },
+    "label": {
+      "description": "Text players see: at most 24 characters, and one the platform's word filter takes.",
+      "type": "string",
+      "maxLength": 24
+    },
+    "mode": {
+      "description": "One room mode. `minPlayers` must be at most `maxPlayers`, which this schema can't check.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The mode's id, which `mp.quickPlay`, `mp.createRoom` and `mp.listRooms` name: 1 to 64 letters, digits, `_`, `:` or `-`, unique among the modes.",
+          "$ref": "#/$defs/id"
+        },
+        "architecture": {
+          "description": "The mode's room architecture: \"sync\", \"turns-live\" or \"lockstep\".",
+          "enum": ["sync", "turns-live", "lockstep"]
+        },
+        "minPlayers": {
+          "description": "The fewest live players a match needs: 1 to 10000.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "maxPlayers": {
+          "description": "The room's seats: 1 to 10000, at least `minPlayers`.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "label": {
+          "description": "The mode's name for players: at most 24 characters, and one the platform's word filter takes.",
+          "$ref": "#/$defs/label"
+        },
+        "start": {
+          "description": "How a match starts: \"host\" (the default; the host's `room.start()`) or \"auto\" (by itself once `minPlayers` are in).",
+          "enum": ["host", "auto"]
+        },
+        "lobby": {
+          "description": "\"open\" lists the mode's public rooms that wait for their match, for `mp.listRooms`.",
+          "const": "open"
+        },
+        "transport": {
+          "description": "Uploaded games' rooms go through the page's bridge: \"bridge\", the default.",
+          "const": "bridge"
+        },
+        "ranked": {
+          "description": "Refused when true: a relay room can't judge a ranked result.",
+          "const": false
+        },
+        "validator": {
+          "description": "Refused when true: uploaded games have no room validator.",
+          "const": false
+        },
+        "quickPlay": {
+          "description": "Refused when true: the game seats players itself with `mp.quickPlay`.",
+          "const": false
+        },
+        "joinInProgress": {
+          "description": "A flag the platform checks only for being true or false.",
+          "type": "boolean"
+        },
+        "ugc": {
+          "description": "A flag the platform checks only for being true or false.",
+          "type": "boolean"
+        },
+        "tickRate": {
+          "description": "Ticks a second: 1 to 60.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "fillSeconds": {
+          "description": "Seconds from 0 to 3600.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "teams": {
+          "description": "null, a number of teams from 2 to 64, or a list.",
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 2, "maximum": 64 },
+            { "type": "array" }
+          ]
+        },
+        "world": {
+          "description": "null or an object. The platform checks only its type.",
+          "type": ["object", "null"]
+        },
+        "spectators": {
+          "description": "Spectators a room takes: 0 to 50, and 0 in a lockstep mode (which this schema can't check).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "options": {
+          "description": "At most 4 options players pick from, each with preset values.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "description": "The option's id.", "$ref": "#/$defs/id" },
+              "label": { "description": "The option's name for players.", "$ref": "#/$defs/label" },
+              "values": {
+                "description": "1 to 8 preset values: never free text a player types.",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "description": "The value's id.", "$ref": "#/$defs/id" },
+                    "label": { "description": "The value's name for players.", "$ref": "#/$defs/label" }
+                  },
+                  "required": ["id", "label"]
+                }
+              }
+            },
+            "required": ["id", "label", "values"]
+          }
+        }
+      },
+      "required": ["id", "architecture", "minPlayers", "maxPlayers"]
+    }
+  }
+}

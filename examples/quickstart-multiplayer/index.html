@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dots together</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10131a; color: #c9d1e0; font: 16px system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #ui { position: fixed; left: 12px; top: 10px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, input { font: inherit; min-height: 40px; border-radius: 8px; border: 0; padding: 0 14px; }
+  button { background: #54a0ff; color: #10131a; cursor: pointer; }
+  input { width: 7em; text-transform: uppercase; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div id="ui">
+  <span id="status">Connecting…</span>
+  <span id="menu" hidden>
+    <button id="create">Create room</button>
+    <input id="code" placeholder="Code" maxlength="6" aria-label="Room code">
+    <button id="join">Join</button>
+  </span>
+  <button id="copy" hidden>Copy invite link</button>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

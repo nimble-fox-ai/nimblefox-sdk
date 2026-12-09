@@ -1,0 +1,14 @@
+{
+    "name": "NimbleFox.Multiplayer",
+    "rootNamespace": "NimbleFox.Multiplayer",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

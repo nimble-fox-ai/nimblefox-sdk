@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nimble-fox-ai/nimblefox-sdk/main/schemas/nimblefox-store.schema.json",
+  "title": "nimblefox-store.json",
+  "description": "The items a game sells to its players, and its coins: beside index.html in an HTML5 build, or in Assets/StreamingAssets/ in a Unity project. At most 64 KiB of UTF-8 JSON. The file is unreadable as a whole (nothing sells) when it is over that, isn't JSON, has no `products` list, lists more than 50 items or names a key twice; otherwise each item or pack that breaks a rule is refused on its own, with a problem the game's owner sees when publishing. Text is trimmed before its length is checked. `null` counts as left out for `coins`, `packs`, `eur` and an item's `coins`. Nimble Fox's own check decides what sells: where this schema and it differ, it counts.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "This schema's address, for editors. Nimble Fox ignores it.",
+      "type": "string"
+    },
+    "coins": {
+      "description": "The game's one kind of coins, which items may be priced in. Coins count only when at least one item priced in them can be sold, and never in a game that is itself on sale.",
+      "type": ["object", "null"],
+      "properties": {
+        "one": {
+          "description": "The coins' name for one, such as \"gem\": 1 to 20 characters on one line, with no currency sign and not a word of real money's or Nimble Fox's (euro, cent, dollar, usd, pound, gbp, penny, pence, token, nimble fox, in any case), which this schema can't check.",
+          "$ref": "#/$defs/coinName"
+        },
+        "many": {
+          "description": "The coins' name for more than one, such as \"gems\", with the same rules as `one`.",
+          "$ref": "#/$defs/coinName"
+        },
+        "cents": {
+          "description": "One coin's price in euro cents, VAT included: a whole number from 1 to 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "packs": {
+          "description": "At most 6 packs of coins players buy. Each pack costs €1.00 to €50.00, and its coins at one coin's price are worth from its price to twice it, which this schema can't check. A pack that breaks a rule, or two packs of the same number of coins, are refused, not the coins.",
+          "type": ["array", "null"],
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "coins": {
+                "description": "The number of coins in the pack, 1 or more.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "eur": {
+                "description": "The pack's price in euros, VAT included, as text with at most two decimals, such as \"4.50\".",
+                "$ref": "#/$defs/euros"
+              }
+            },
+            "required": ["coins", "eur"]
+          }
+        }
+      },
+      "required": ["one", "many", "cents"]
+    },
+    "products": {
+      "description": "The items for sale, at most 50, each with a unique key (which this schema can't check).",
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/product" }
+    }
+  },
+  "required": ["products"],
+  "$defs": {
+    "oneLine": {
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u061C\\u200E\\u200F\\u2028\\u2029\\u202A-\\u202E\\u2066-\\u2069]*$"
+    },
+    "coinName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "$ref": "#/$defs/oneLine"
+    },
+    "euros": {
+      "type": "string",
+      "pattern": "^[0-9]{1,6}(\\.[0-9]{1,2})?$"
+    },
+    "product": {
+      "description": "One item. It has exactly one price: `eur`, or `coins` when the file declares coins.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The name the game buys the item by: up to 64 lowercase letters, digits, dots, hyphens and underscores, starting with a letter or a digit. \"game\" and \"coins\" are reserved.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+          "not": { "enum": ["game", "coins"] }
+        },
+        "title": {
+          "description": "The item's name for players: 1 to 60 characters on one line.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "$ref": "#/$defs/oneLine"
+        },
+        "description": {
+          "description": "What exactly the item gives: 1 to 200 characters on one line.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$ref": "#/$defs/oneLine"
+        },
+        "type": {
+          "description": "\"consumable\", used up once the game uses it, or \"nonConsumable\", kept.",
+          "enum": ["consumable", "nonConsumable"]
+        },
+        "eur": {
+          "description": "The price in euros, VAT included, as text with at most two decimals, such as \"2.00\": €1.00 to €50.00 (the range this schema can't check).",
+          "oneOf": [{ "$ref": "#/$defs/euros" }, { "type": "null" }]
+        },
+        "coins": {
+          "description": "The price in the file's coins, a whole number from 1, worth €0.10 to €50.00 at one coin's price (which this schema can't check).",
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      },
+      "required": ["key", "title", "description", "type"],
+      "oneOf": [
+        { "required": ["eur"], "properties": { "eur": { "description": "Priced in euros.", "type": "string" } } },
+        { "required": ["coins"], "properties": { "coins": { "description": "Priced in coins.", "type": "integer" } } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in the SDK doesn't work as the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Include error codes and messages.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The smallest code or steps that show the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SDK version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@nimblefox/sdk (npm)"
+        - Drop-in browser file (nimblefox.js and others)
+        - NimbleFox.Multiplayer (NuGet)
+        - com.nimblefox.multiplayer (Unity)
+        - com.nimblefox.purchasing (Unity)
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Engine, framework and browser
+      placeholder: "Phaser 3.90, Chrome 142 on Android"
+  - type: input
+    id: game
+    attributes:
+      label: Game link (optional)
+      description: A link to the game on Nimble Fox, if it is public or unlisted.

@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+  - package-ecosystem: nuget
+    directories: ["/packages/csharp/tests", "/packages/csharp/tests-json", "/packages/csharp/tests-mp"]
+    schedule:
+      interval: monthly
+    groups:
+      test-packages:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

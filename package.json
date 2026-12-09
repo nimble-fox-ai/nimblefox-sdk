@@ -1,0 +1,19 @@
+{
+  "name": "nimblefox-sdk-workspace",
+  "private": true,
+  "description": "The Nimble Fox SDK: multiplayer, players, saves, leaderboards and in-game purchases for games on Nimble Fox.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": ["packages/js"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "npm run build --workspace @nimblefox/sdk",
+    "test": "npm test --workspace @nimblefox/sdk && node --test scripts/*.test.mjs",
+    "check": "node scripts/check-versions.mjs && node scripts/sync-unity-core.mjs --check && npm run typecheck --workspace @nimblefox/sdk",
+    "version:set": "node scripts/set-version.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.6",
+    "typescript": "7.0.2"
+  }
+}

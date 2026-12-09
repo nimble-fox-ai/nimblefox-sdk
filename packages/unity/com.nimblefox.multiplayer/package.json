@@ -1,0 +1,30 @@
+{
+  "name": "com.nimblefox.multiplayer",
+  "version": "2.0.0",
+  "displayName": "Nimble Fox Multiplayer",
+  "description": "Online play for games on Nimble Fox: Mp and Room, the same API as the JavaScript SDK, with the C# core, the WebGL transport, the network pump and NetTransform.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Nimble Fox Oy",
+    "url": "https://nimblefox.ai"
+  },
+  "dependencies": {
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Friends' invite",
+      "description": "A private room by invite link, Ready, the host's Start, first to 3 taps, Play again. The game draws everything with IMGUI.",
+      "path": "Samples~/FriendsInvite"
+    }
+  ],
+  "license": "MIT",
+  "documentationUrl": "https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/unity.md",
+  "keywords": [
+    "nimblefox",
+    "multiplayer",
+    "netcode",
+    "webgl"
+  ]
+}

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript:
+    name: JavaScript (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+      - name: Unity WebGL bridge tests
+        run: node --test 'packages/unity/com.nimblefox.multiplayer/Tests~/'*.test.ts
+      - name: The npm package packs
+        run: npm pack --workspace @nimblefox/sdk --dry-run
+
+  csharp:
+    name: C#
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test packages/csharp/tests
+      - run: dotnet test packages/csharp/tests-json
+      - run: dotnet test packages/csharp/tests-mp
+      - name: The NuGet package packs
+        run: dotnet pack packages/csharp/src -c Release -o out

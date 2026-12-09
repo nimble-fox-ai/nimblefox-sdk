@@ -1,0 +1,12 @@
+node_modules/
+dist/
+bin/
+obj/
+*.tgz
+*.nupkg
+.DS_Store
+.idea/
+.vscode/
+*.log
+.nimblefox/
+out/
