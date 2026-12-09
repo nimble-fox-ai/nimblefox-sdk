@@ -44,6 +44,8 @@ jobs:
           npm pack --workspace @nimblefox/sdk --pack-destination out
           dotnet pack packages/csharp/src -c Release -o out
           (cd packages/js/dist && zip -qr "$GITHUB_WORKSPACE/out/nimblefox-sdk-browser-${GITHUB_REF_NAME}.zip" nimblefox.js nimblefox.d.ts nimble-multiplayer.js nimble-multiplayer.d.ts nimble-player.js nimble-player.d.ts)
+          node scripts/sync-engines.mjs --check
+          (cd packages/godot && zip -qr "$GITHUB_WORKSPACE/out/nimblefox-godot-${GITHUB_REF_NAME}.zip" addons)
           node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > out/notes.md
 
       - name: Publish to npm

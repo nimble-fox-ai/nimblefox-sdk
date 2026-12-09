@@ -14,7 +14,7 @@ a Nimble Fox page, `Mp.InitAsync()` answers that online play isn't available, an
 In **Window → Package Manager**, choose **+ → Add package from git URL** and enter:
 
 ```
-https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.0.0
+https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.1.0
 ```
 
 An assembly definition that uses the package references `NimbleFox.Multiplayer` (the core: `Mp`, `Room`) and

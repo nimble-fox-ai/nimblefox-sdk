@@ -17,11 +17,15 @@ Read these first, or have your agent read them:
 Pick the target:
 
 - **A game that builds for the web** (JavaScript or TypeScript, Phaser, Three.js, PixiJS, Babylon.js, Construct,
-  GDevelop, GameMaker HTML5, Godot 4): target an HTML5 build. It gets everything: multiplayer, leaderboards, saves
+  GDevelop, GameMaker HTML5): target an HTML5 build. It gets everything: multiplayer, leaderboards, saves
   and the ready signal.
-- **A Unity game**: target a Unity WebGL build. Today it gets saves (through `PlayerPrefs`) and the ready signal.
-  Multiplayer and leaderboards aren't available for uploaded Unity builds yet: keep those features switched off in
-  the Nimble Fox build for now.
+- **A Godot 4.3+ game**: target a web export with threads off, and call Nimble Fox through the
+  [Godot addon](godot.md). It gets everything an HTML5 game gets. Godot's `user://` files don't last on Nimble Fox:
+  move saves to `NimbleFox.saves_load()` and `saves_save()`.
+- **A Unity game**: target a Unity WebGL build. Today it gets multiplayer (`com.nimblefox.multiplayer`), in-game
+  purchases (`com.nimblefox.purchasing`), saves through `PlayerPrefs` and the ready signal. Leaderboards, player
+  services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release lets Unity builds use
+  them: put them behind the platform interface of step 4 now, and catch their errors.
 - **A native-only game** (C++ engines, desktop-only builds): native desktop builds are coming to Nimble Fox but
   aren't available yet. If the engine can export to the web, use that.
 
