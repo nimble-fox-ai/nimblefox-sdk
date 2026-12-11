@@ -97,9 +97,12 @@ npx nimblefox deploy   # upload, release and print the play link
 | DRM | Coming | Coming | Coming | Coming |
 
 - **HTML5** means any game that runs in a browser from an `index.html`: plain JavaScript, Phaser, Three.js, PixiJS,
-  Babylon.js, Construct, GDevelop and others.
+  Babylon.js, Construct, GDevelop and others. Engines that compile to the web from another language (C and C++
+  through Emscripten, Rust, GameMaker, pygame through pygbag) use the [engine bridge](docs/engines.md): one script
+  and five text functions.
 - **Godot** 4.3+ web exports with threads off use the [addon](docs/godot.md): it carries this SDK and calls it
   through `JavaScriptBridge`, so a Godot game gets everything an HTML5 game gets.
+- **Unreal Engine** has no maintained web export, so Unreal games wait for native desktop builds.
 - **Unity WebGL uploads** get multiplayer, the store, saves through `PlayerPrefs` and the ready signal today.
   Leaderboards, player services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release
   lets Unity builds use them; until then their calls answer `NO_ANSWER`.

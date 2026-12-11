@@ -19,7 +19,10 @@ call the JavaScript SDK through a JSON bridge, so the page protocols have one im
 - The Unity package `com.nimblefox.platform`: `NimbleFoxPlayer`, `NimbleFoxSaves`, `NimbleFoxData`,
   `NimbleFoxAchievements`, `NimbleFoxLeaderboards` and `NimbleFoxGame` for WebGL builds.
 - The engine bridge (`src/bridge.ts`) and two classic-script builds that carry it, `nimblefox.global.js` and
-  `nimblefox-services.global.js`.
+  `nimblefox-services.global.js`. `NimbleFoxBridge.poll()` serves engines that JavaScript can't call back
+  (GameMaker, pygbag, Emscripten without callbacks). Each release carries `nimblefox.global.js`.
+- [Any engine](docs/engines.md): the bridge's protocol and recipes for C and C++ (Emscripten), Rust, GameMaker,
+  pygbag and the JavaScript engines.
 - Spectator actions: `mp.watchRoom` / `Mp.WatchRoomAsync`, `room.sendAction` / `Room.SendAction`, the host's
   `muteSpectator`, `unmuteSpectator` and `dropSpectator`, and the `action` event.
 - The `world_ending` and `world_ending_cancelled` room events of a persistent world.

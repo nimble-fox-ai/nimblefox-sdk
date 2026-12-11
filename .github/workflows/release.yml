@@ -46,6 +46,8 @@ jobs:
           (cd packages/js/dist && zip -qr "$GITHUB_WORKSPACE/out/nimblefox-sdk-browser-${GITHUB_REF_NAME}.zip" nimblefox.js nimblefox.d.ts nimble-multiplayer.js nimble-multiplayer.d.ts nimble-player.js nimble-player.d.ts)
           node scripts/sync-engines.mjs --check
           (cd packages/godot && zip -qr "$GITHUB_WORKSPACE/out/nimblefox-godot-${GITHUB_REF_NAME}.zip" addons)
+          # Any other web engine loads the bridge build with a <script> tag (docs/engines.md).
+          cp packages/js/dist/nimblefox.global.js out/nimblefox.global.js
           node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > out/notes.md
 
       - name: Publish to npm
@@ -67,4 +69,4 @@ jobs:
           prerelease=""
           case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease";; esac
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file out/notes.md $prerelease \
-            out/*.tgz out/*.nupkg out/*.zip
+            out/*.tgz out/*.nupkg out/*.zip out/nimblefox.global.js
