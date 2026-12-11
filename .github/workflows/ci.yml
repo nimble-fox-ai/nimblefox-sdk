@@ -74,12 +74,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Room for the engine images (the runner's Android SDK, .NET and Haskell aren't needed)
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
       - run: npm ci
       - run: npm run build
       - name: JavaScript
         run: tests/engines/js/build.sh
       - name: C (Emscripten)
-        run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src emscripten/emsdk:7.0.5 tests/engines/c/build.sh
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src emscripten/emsdk:7.0.5 tests/engines/c/build.sh
+          docker rmi emscripten/emsdk:7.0.5
       - name: Rust (wasm-bindgen)
         run: |
           rustup target add wasm32-unknown-unknown
@@ -90,6 +94,7 @@ jobs:
           for v in 4.4 4.7.2; do
             docker run --rm -v "$PWD":/src -w /src barichello/godot-ci:$v tests/engines/godot/build.sh
             sudo mv tests/engines/godot/build tests/engines/godot-$v
+            docker rmi barichello/godot-ci:$v
           done
       - run: npx playwright install --with-deps chromium
       - name: Each game plays through the bridge, framed as on Nimble Fox
