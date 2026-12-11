@@ -1,0 +1,6 @@
+build/
+godot-*/
+*/addons/
+*/.godot/
+rust/target/
+rust/Cargo.lock

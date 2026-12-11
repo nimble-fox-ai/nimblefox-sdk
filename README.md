@@ -51,7 +51,7 @@ https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimbl
 https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.platform#v2.1.0
 ```
 
-**Godot 4.3+** (web exports): copy [`packages/godot/addons/nimblefox`](packages/godot/addons/nimblefox) into your
+**Godot 4.4+** (web exports): copy [`packages/godot/addons/nimblefox`](packages/godot/addons/nimblefox) into your
 project's `addons/` and enable **Nimble Fox** in *Project Settings → Plugins*. See [Godot](docs/godot.md).
 
 ## Quickstart
@@ -98,11 +98,11 @@ npx nimblefox deploy   # upload, release and print the play link
 
 - **HTML5** means any game that runs in a browser from an `index.html`: plain JavaScript, Phaser, Three.js, PixiJS,
   Babylon.js, Construct, GDevelop and others. Engines that compile to the web from another language (C and C++
-  through Emscripten, Rust, GameMaker, pygame through pygbag) use the [engine bridge](docs/engines.md): one script
+  through Emscripten, Rust, GameMaker) use the [engine bridge](docs/engines.md): one script
   and five text functions.
-- **Godot** 4.3+ web exports with threads off use the [addon](docs/godot.md): it carries this SDK and calls it
+- **Godot** 4.4+ web exports with threads off use the [addon](docs/godot.md): it carries this SDK and calls it
   through `JavaScriptBridge`, so a Godot game gets everything an HTML5 game gets.
-- **Unreal Engine** has no maintained web export, so Unreal games wait for native desktop builds.
+- **Unreal Engine** isn't supported: it has no web export.
 - **Unity WebGL uploads** get multiplayer, the store, saves through `PlayerPrefs` and the ready signal today.
   Leaderboards, player services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release
   lets Unity builds use them; until then their calls answer `NO_ANSWER`.
@@ -138,7 +138,7 @@ add the ready signal, then test and deploy. It ends with a checklist.
 | `packages/unity/com.nimblefox.multiplayer` | Unity package: the C# core, the WebGL bridge, `NetTransform` and a sample |
 | `packages/unity/com.nimblefox.purchasing` | Unity package: in-game purchases for Unity WebGL |
 | `packages/unity/com.nimblefox.platform` | Unity package: player, saves, data, achievements and leaderboards for Unity WebGL |
-| `packages/godot/addons/nimblefox` | Godot 4.3+ addon: the whole SDK for web exports |
+| `packages/godot/addons/nimblefox` | Godot 4.4+ addon: the whole SDK for web exports |
 | `examples/` | Small complete games: [leaderboard and saves](examples/leaderboard-and-saves), [multiplayer quickstart](examples/quickstart-multiplayer), [turn-based cards](examples/turn-based-cards), [Godot quickstart](examples/godot-quickstart) |
 | `schemas/` | [JSON Schemas](schemas/README.md) for `nimblefox.json`, `multiplayer.json` and `nimblefox-store.json` |
 | `protocol/` | Shared test vectors that both SDKs run, so they speak the protocol alike |

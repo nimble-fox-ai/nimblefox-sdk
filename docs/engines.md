@@ -7,18 +7,22 @@ that take and give text.
 
 This page is written so that a coding agent can add the SDK to a game in an engine it hasn't seen before.
 
+The recipes for JavaScript, C, Rust and Godot (4.4 and 4.7) are tested: CI builds each game in
+[`tests/engines/`](../tests/engines/) with the real toolchain and plays it in Chromium, framed as on Nimble Fox, with
+every other host blocked. The GameMaker, Construct and GDevelop recipes haven't been run in those editors.
+
 | Engine | How it reaches the SDK |
 | --- | --- |
 | Plain JavaScript or TypeScript, Phaser, Three.js, PixiJS, Babylon.js, PlayCanvas, Excalibur, Kaboom, Cocos Creator | Directly: import `@nimblefox/sdk` or load a build file ([JavaScript engines](#javascript-engines)) |
 | Construct 3, GDevelop | From a script in the project ([JavaScript engines](#javascript-engines)) |
-| Godot 4.3+ | The [Godot addon](godot.md) |
+| Godot 4.4+ | The [Godot addon](godot.md) |
 | Unity 6 WebGL | The [Unity packages](unity.md) |
 | C or C++ through Emscripten: raylib, SDL, SFML ports, custom engines | The bridge ([C and C++](#c-and-c-through-emscripten)) |
 | Rust through wasm-bindgen: Bevy, custom engines | The bridge ([Rust](#rust)) |
 | GameMaker (HTML5 export) | The bridge ([GameMaker](#gamemaker)) |
-| Python through pygbag (pygame) | The bridge ([Python](#python-pygbag)) |
 | Anything else that runs in a browser and can call JavaScript | The bridge ([the protocol](#the-protocol)) |
-| Unreal Engine | Not yet: Unreal has no maintained web export ([Unreal](#unreal-engine)) |
+| Python through pygbag (pygame) | Not supported: pygbag's build needs file types Nimble Fox doesn't host, and loads Python from another host |
+| Unreal Engine | Not supported: Unreal has no web export |
 
 ## Step 1: Add the script
 
@@ -156,7 +160,9 @@ void nf_frame(void) {
 ```
 
 Link with `-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$stringToNewUTF8` and add the `<script>` tag to the shell file
-(`--shell-file`). Turn threads off (no `-pthread`): Nimble Fox's sandbox has no cross-origin isolation.
+(`--shell-file`). Turn threads off (no `-pthread`): Nimble Fox's sandbox has no cross-origin isolation. Put the
+game's files in with `--embed-file`, not `--preload-file`: Nimble Fox doesn't host the `.data` file it makes
+([Hosting rules](hosting.md)). A complete example is [`tests/engines/c`](../tests/engines/c/).
 
 ## Rust
 
@@ -185,7 +191,7 @@ fn nimblefox_frame() {
 ```
 
 In Bevy, run `nimblefox_frame` as a system each frame. Add the `<script>` tag to the page that loads the wasm,
-before the wasm loader.
+before the wasm loader. A complete example is [`tests/engines/rust`](../tests/engines/rust/).
 
 ## GameMaker
 
@@ -210,27 +216,6 @@ while (msg != "") {
 ```
 
 Build arguments with `json_stringify([ "best", score ])`.
-
-## Python (pygbag)
-
-pygbag builds pygame games for the web. Add the `<script>` tag to its template (`--template`), then reach the
-bridge through `platform.window`:
-
-```python
-import json, platform
-
-bridge = platform.window.NimbleFoxBridge
-bridge.request(1, "leaderboards", "submit", json.dumps(["best", 4200]))
-
-# each frame, in the game's async loop
-while (msg := bridge.poll()) != "":
-    m = json.loads(msg)
-```
-
-## Unreal Engine
-
-Unreal can't run on a Nimble Fox game page today. Epic removed the HTML5 export in Unreal 4.24, and Unreal 5 has no
-maintained web export. Native desktop builds are coming to Nimble Fox; Unreal games will use the SDK through them.
 
 ## Writing a wrapper
 

@@ -17,12 +17,11 @@ Read these first, or have your agent read them:
 Pick the target:
 
 - **A game that builds for the web** (JavaScript or TypeScript, Phaser, Three.js, PixiJS, Babylon.js, Construct,
-  GDevelop, GameMaker HTML5, C or C++ through Emscripten, Rust, pygame through pygbag): target an HTML5 build. It
+  GDevelop, GameMaker HTML5, C or C++ through Emscripten, Rust): target an HTML5 build. It
   gets everything: multiplayer, leaderboards, saves and the ready signal. An engine that isn't JavaScript calls the
   SDK through the [engine bridge](engines.md).
-- **An Unreal game**: Unreal has no maintained web export, so it can't run on Nimble Fox until native desktop
-  builds come.
-- **A Godot 4.3+ game**: target a web export with threads off, and call Nimble Fox through the
+- **An Unreal game**: not supported. Unreal has no web export.
+- **A Godot 4.4+ game**: target a web export with threads off, and call Nimble Fox through the
   [Godot addon](godot.md). It gets everything an HTML5 game gets. Godot's `user://` files don't last on Nimble Fox:
   move saves to `NimbleFox.saves_load()` and `saves_save()`.
 - **A Unity game**: target a Unity WebGL build. Today it gets multiplayer (`com.nimblefox.multiplayer`), in-game

@@ -1,11 +1,14 @@
 # Godot
 
-The Nimble Fox addon brings the whole SDK to Godot 4.3+ web exports: multiplayer rooms, in-game purchases,
+The Nimble Fox addon brings the whole SDK to Godot 4.4+ web exports: multiplayer rooms, in-game purchases,
 leaderboards, saves, the player, per-game data, achievements and the ready signal. It carries the
 [JavaScript SDK](../packages/js/README.md) and calls it through `JavaScriptBridge`, so a Godot game gets exactly
 what an HTML5 game gets, and every guide in these docs applies: the addon only changes how you call it.
 
 It is GDScript only. Godot 4 can't export C# projects to the web.
+
+Use Godot 4.4 or newer. A Godot 4.3 web export doesn't start on Nimble Fox: it reads `navigator.serviceWorker`, which
+the game page's sandbox refuses.
 
 ## Install
 

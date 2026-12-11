@@ -38,6 +38,11 @@ node --test 'packages/unity/com.nimblefox.multiplayer/Tests~/'*.test.ts
 
 Its EditMode tests (`Tests/EditMode`) run in the Unity Editor's Test Runner.
 
+The engine recipes of [Any engine](docs/engines.md) have smoke games in `tests/engines/`: each folder's `build.sh`
+builds one with its engine's toolchain (Emscripten, Rust with `wasm-bindgen-cli`, Godot), and
+`node tests/engines/run.mjs c/build rust/build …` plays them in Chromium (`npx playwright install chromium`). CI's
+Engines job runs them all, so you need a toolchain only for the engine you change.
+
 ## How the repository fits together
 
 | Folder | What it is |
