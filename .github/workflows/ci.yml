@@ -64,3 +64,38 @@ jobs:
       - run: pip install "gdtoolkit==4.*"
       - name: The addon and the example parse as GDScript 4
         run: gdparse packages/godot/addons/nimblefox/*.gd examples/godot-quickstart/*.gd > /dev/null
+
+  engines:
+    name: Engines (real builds in a browser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Room for the engine images (the runner's Android SDK, .NET and Haskell aren't needed)
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+      - run: npm ci
+      - run: npm run build
+      - name: JavaScript
+        run: tests/engines/js/build.sh
+      - name: C (Emscripten)
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src emscripten/emsdk:7.0.5 tests/engines/c/build.sh
+          docker rmi emscripten/emsdk:7.0.5
+      - name: Rust (wasm-bindgen)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          tests/engines/rust/build.sh
+      - name: Godot 4.4 and 4.7
+        run: |
+          for v in 4.4 4.7.2; do
+            docker run --rm -v "$PWD":/src -w /src barichello/godot-ci:$v tests/engines/godot/build.sh
+            sudo mv tests/engines/godot/build tests/engines/godot-$v
+            docker rmi barichello/godot-ci:$v
+          done
+      - run: npx playwright install --with-deps chromium
+      - name: Each game plays through the bridge, framed as on Nimble Fox
+        run: node tests/engines/run.mjs js/build c/build rust/build godot-4.4 godot-4.7.2

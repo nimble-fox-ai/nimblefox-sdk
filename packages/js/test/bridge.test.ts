@@ -170,3 +170,28 @@ for (const [file, parts] of [
     assert.deepEqual(got.find((m) => m.id === 3), { id: 3, ok: true, value: true });
   });
 }
+
+test("an engine that never attaches polls each answer and event in order, and \"\" when none waits", async () => {
+  const listeners: ((n: number) => void)[] = [];
+  const bridge = createBridge({ counter: { add: (a: number, b: number) => a + b, on: (_e: string, fn: (n: number) => void) => listeners.push(fn) } });
+  assert.equal(bridge.poll(), "");
+  bridge.request(1, "counter", "add", "[2, 3]");
+  bridge.listen(7, "counter", "tick");
+  await new Promise((r) => setTimeout(r, 0));
+  listeners[0](42);
+  assert.deepEqual(JSON.parse(bridge.poll()), { id: 1, ok: true, value: 5 });
+  assert.deepEqual(JSON.parse(bridge.poll()), { sub: 7, args: [42] });
+  assert.equal(bridge.poll(), "");
+});
+
+test("attaching later hands over what was waiting, and then nothing waits for poll", async () => {
+  const bridge = createBridge({ math: { twice: (n: number) => n * 2 } });
+  bridge.request(1, "math", "twice", "[4]");
+  await new Promise((r) => setTimeout(r, 0));
+  const got: string[] = [];
+  bridge.attach((json) => got.push(json));
+  bridge.request(2, "math", "twice", "[5]");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(got.map((j) => JSON.parse(j).value), [8, 10]);
+  assert.equal(bridge.poll(), "");
+});

@@ -13,12 +13,16 @@
 // An object with methods (a room) crosses as {"$handle":"#n","props":{…its plain fields}}; bytes cross as
 // {"$bytes":"<base64>"} both ways. A method that takes a function argument can't be called through the bridge.
 // The names avoid call, connect, on and emit, which Godot's objects already have.
+//
+// An engine that can't be called from JS (GameMaker, a Python web build) never attaches: it calls poll() each frame,
+// which takes the oldest waiting answer or event, or "" when there is none.
 
 type Obj = Record<string, unknown>;
 type Send = (json: string) => void;
 
 export type Bridge = {
   attach(send: Send): void;
+  poll(): string;
   request(id: number, target: string, method: string, argsJson: string): void;
   listen(sub: number, target: string, event: string): void;
   unlisten(sub: number): void;
@@ -60,15 +64,24 @@ export function createBridge(sdk: Obj): Bridge {
   const handles = new Map<string, Obj>();
   const handleOf = new Map<Obj, string>();
   const subs = new Map<number, () => void>();
+  // Until an engine attaches, answers and events wait here for poll(); past the cap the oldest go.
+  const waiting: string[] = [];
+  const deliver = (json: string) => {
+    if (send) return send(json);
+    waiting.push(json);
+    if (waiting.length > 1000) waiting.shift();
+  };
 
   const post = (message: Obj) => {
-    if (!send) return;
+    let json: string;
     try {
-      send(JSON.stringify(message));
+      json = JSON.stringify(message);
     } catch {
       // A value JSON can't hold (a cycle, a BigInt) is answered as an error rather than lost.
-      if ("id" in message) send(JSON.stringify({ id: message.id, ok: false, error: { code: "BAD_VALUE", message: "The answer can't be sent as JSON.", retryable: false } }));
+      if (!("id" in message)) return;
+      json = JSON.stringify({ id: message.id, ok: false, error: { code: "BAD_VALUE", message: "The answer can't be sent as JSON.", retryable: false } });
     }
+    deliver(json);
   };
 
   function out(v: unknown, depth = 0): unknown {
@@ -135,6 +148,11 @@ export function createBridge(sdk: Obj): Bridge {
   return Object.freeze({
     attach(fn: Send) {
       send = fn;
+      for (const json of waiting.splice(0)) fn(json);
+    },
+
+    poll() {
+      return waiting.shift() ?? "";
     },
 
     request(id: number, target: string, method: string, argsJson: string) {

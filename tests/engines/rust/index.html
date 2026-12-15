@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="nimblefox.global.js"></script>
+<script type="module">
+  import init, { frame } from "./nimblefox_smoke.js";
+  await init();
+  const loop = () => { frame(); requestAnimationFrame(loop); };
+  loop();
+</script>

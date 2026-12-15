@@ -6,20 +6,24 @@ All notable changes to the Nimble Fox SDK are recorded here. The format follows
 
 ## [Unreleased]
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2026-12-15
 
 Every engine that builds for the web uses the same SDK: Godot gets an addon, Unity a platform package, and both
 call the JavaScript SDK through a JSON bridge, so the page protocols have one implementation.
 
 ### Added
 
-- The Godot 4.3+ addon (`packages/godot/addons/nimblefox`, and `nimblefox-godot-<version>.zip` on each release):
+- The Godot 4.4+ addon (`packages/godot/addons/nimblefox`, and `nimblefox-godot-<version>.zip` on each release):
   multiplayer, the store, leaderboards, saves, the player, data, achievements and the ready signal for web exports,
   through the `NimbleFox` autoload. With a [guide](docs/godot.md) and a [quickstart](examples/godot-quickstart).
 - The Unity package `com.nimblefox.platform`: `NimbleFoxPlayer`, `NimbleFoxSaves`, `NimbleFoxData`,
   `NimbleFoxAchievements`, `NimbleFoxLeaderboards` and `NimbleFoxGame` for WebGL builds.
 - The engine bridge (`src/bridge.ts`) and two classic-script builds that carry it, `nimblefox.global.js` and
-  `nimblefox-services.global.js`.
+  `nimblefox-services.global.js`. `NimbleFoxBridge.poll()` serves engines that JavaScript can't call back
+  (GameMaker, Emscripten without callbacks). Each release carries `nimblefox.global.js`.
+- [Any engine](docs/engines.md): the bridge's protocol and recipes for C and C++ (Emscripten), Rust, GameMaker and
+  the JavaScript engines. CI builds the JavaScript, C, Rust and Godot (4.4 and 4.7) recipes with their real
+  toolchains and plays each in Chromium, framed as on Nimble Fox (`tests/engines/`).
 - Spectator actions: `mp.watchRoom` / `Mp.WatchRoomAsync`, `room.sendAction` / `Room.SendAction`, the host's
   `muteSpectator`, `unmuteSpectator` and `dropSpectator`, and the `action` event.
 - The `world_ending` and `world_ending_cancelled` room events of a persistent world.

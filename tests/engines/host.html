@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- A stand-in for Nimble Fox's game page: it frames the game in the same opaque-origin sandbox and answers its
+     leaderboard calls. The game passes when it submits "best" 4200, reads the rank the page answers (7), submits
+     it to "echo", then sends the ready signal. -->
+<meta charset="utf-8">
+<iframe id="game" sandbox="allow-scripts" width="640" height="480"></iframe>
+<script>
+  const seen = [];
+  window.result = new Promise((resolve) => {
+    addEventListener("message", (event) => {
+      const m = event.data;
+      if (!m || typeof m !== "object" || event.source !== game.contentWindow) return;
+      if (m.type === "nf:social:submit") {
+        seen.push(`${m.board} ${m.score}`);
+        const data = m.board === "best" ? { rank: 7, best: m.score, isBest: true } : { rank: 1, best: m.score, isBest: true };
+        event.source.postMessage({ type: "nf:social:result", requestId: m.requestId, ok: true, data }, "*");
+      } else if (m.type === "nimble-loaded") {
+        seen.push("loaded");
+        resolve(seen.join(", "));
+      }
+    });
+  });
+  game.src = `${new URLSearchParams(location.search).get("game")}/index.html`;
+</script>

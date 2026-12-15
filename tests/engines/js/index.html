@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- A JavaScript engine's game: NimbleFoxSDK from nimblefox.global.js, called directly. -->
+<meta charset="utf-8">
+<script src="nimblefox.global.js"></script>
+<script type="module">
+  const { leaderboards, loaded } = NimbleFoxSDK;
+  const { rank } = await leaderboards.submit("best", 4200);
+  await leaderboards.submit("echo", rank);
+  loaded();
+</script>
