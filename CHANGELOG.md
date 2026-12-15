@@ -6,7 +6,7 @@ All notable changes to the Nimble Fox SDK are recorded here. The format follows
 
 ## [Unreleased]
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2026-12-15
 
 Every engine that builds for the web uses the same SDK: Godot gets an addon, Unity a platform package, and both
 call the JavaScript SDK through a JSON bridge, so the page protocols have one implementation.

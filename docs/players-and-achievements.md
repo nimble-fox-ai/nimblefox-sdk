@@ -1,7 +1,8 @@
 # Players and achievements
 
-**Preview.** Player services are in preview. Outside a page that serves them, every call below falls back to a local
-stand-in (in memory), so your game works everywhere.
+**Preview.** Player services are in preview and not yet on for every game on Nimble Fox. Where a page doesn't serve
+them, on Nimble Fox or anywhere else, every call below falls back to a local stand-in (in memory), so your game works
+everywhere and picks up real players once they're on.
 
 An HTML5 game on its Nimble Fox page can ask who is playing, keep a little data for each player, and record their
 achievements. Nimble Fox is the service: your game draws all of its own screens and never holds the player's token.
