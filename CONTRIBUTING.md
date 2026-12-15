@@ -87,4 +87,5 @@ public API raises the major version. Maintainers release:
 3. Merge that to `main`, then push the tag: `git tag v2.1.0 && git push origin v2.1.0`.
 
 The release workflow checks that the tag matches every package's version, runs the tests, publishes the npm package
-(and the NuGet one, once a `NUGET_API_KEY` is set), and creates the GitHub release. Unity users install a version by its tag.
+through npm's trusted publishing (no token; a version already on npm is skipped) and the NuGet one once a
+`NUGET_API_KEY` is set, and creates the GitHub release. Unity users install a version by its tag.
