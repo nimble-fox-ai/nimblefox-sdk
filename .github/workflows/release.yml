@@ -1,7 +1,9 @@
 name: Release
 
-# Runs when a maintainer pushes a version tag, such as v2.1.0. Publishing to npm needs the NPM_TOKEN secret and to
-# NuGet the NUGET_API_KEY secret; without them those steps are skipped and the GitHub release still carries the files.
+# Runs when a maintainer pushes a version tag, such as v2.1.0. npm trusts this workflow through trusted publishing
+# (set once on npmjs.com: @nimblefox/sdk, Settings, Trusted Publisher, this repo, release.yml, environment release),
+# so no npm token is stored; a version already on npm is skipped. NuGet needs the NUGET_API_KEY secret; without it
+# that step is skipped. The GitHub release always carries the files.
 on:
   push:
     tags: ["v*.*.*"]
@@ -15,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     env:
-      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
       HAS_NUGET_KEY: ${{ secrets.NUGET_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
@@ -51,10 +52,14 @@ jobs:
           node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > out/notes.md
 
       - name: Publish to npm
-        if: env.HAS_NPM_TOKEN == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace @nimblefox/sdk --provenance --access public --tag "$(node scripts/npm-dist-tag.mjs "$GITHUB_REF_NAME")"
+        run: |
+          if npm view "@nimblefox/sdk@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "@nimblefox/sdk@${GITHUB_REF_NAME#v} is already on npm"
+          else
+            # Trusted publishing needs npm 11.5.1 or later.
+            npm install -g npm@11.21.3
+            npm publish --workspace @nimblefox/sdk --provenance --access public --tag "$(node scripts/npm-dist-tag.mjs "$GITHUB_REF_NAME")"
+          fi
 
       - name: Publish to NuGet
         if: env.HAS_NUGET_KEY == 'true'

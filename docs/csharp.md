@@ -4,12 +4,15 @@
 SDK, the wire protocol, lockstep, client-side prediction, movement models and clock sync. It targets .NET Standard
 2.1 and has no dependencies, not even on Unity.
 
+Download `NimbleFox.Multiplayer.<version>.nupkg` from the [GitHub release](https://github.com/nimble-fox-ai/nimblefox-sdk/releases)
+into a folder named `packages`, then add it from there (it isn't on nuget.org yet):
+
 ```sh
-dotnet add package NimbleFox.Multiplayer
+dotnet add package NimbleFox.Multiplayer --source ./packages
 ```
 
 In Unity, use the [`com.nimblefox.multiplayer`](unity.md) package instead: it carries the same core, plus the WebGL
-bridge that connects it to the page. Use the NuGet package to share game logic between Unity and other .NET code,
+bridge that connects it to the page. Use the .NET package to share game logic between Unity and other .NET code,
 to write tests, or to connect the core to another host.
 
 Read [Multiplayer](multiplayer.md) for how rooms, matches, hosts and shared state work. Everything there applies;

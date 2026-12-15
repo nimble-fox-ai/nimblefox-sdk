@@ -48,7 +48,7 @@ Engines job runs them all, so you need a toolchain only for the engine you chang
 | Folder | What it is |
 |---|---|
 | `packages/js` | `@nimblefox/sdk` on npm: multiplayer, players, saves, leaderboards, store and the ready signal. |
-| `packages/csharp` | `NimbleFox.Multiplayer` on NuGet: the multiplayer core in C#. |
+| `packages/csharp` | `NimbleFox.Multiplayer`, a `.nupkg` on each GitHub release: the multiplayer core in C#. |
 | `packages/unity/com.nimblefox.multiplayer` | The Unity package. `Runtime/Core` is a copy of `packages/csharp/src`. |
 | `packages/unity/com.nimblefox.purchasing` | In-game purchases for Unity WebGL games. |
 | `protocol/` | Test vectors that both SDKs run, so they speak the protocol alike. |
@@ -86,5 +86,6 @@ public API raises the major version. Maintainers release:
 2. Move the `## [Unreleased]` notes in CHANGELOG.md under `## [2.1.0] - <date>`.
 3. Merge that to `main`, then push the tag: `git tag v2.1.0 && git push origin v2.1.0`.
 
-The release workflow checks that the tag matches every package's version, runs the tests, publishes the npm and NuGet
-packages, and creates the GitHub release. Unity users install a version by its tag.
+The release workflow checks that the tag matches every package's version, runs the tests, publishes the npm package
+through npm's trusted publishing (no token; a version already on npm is skipped) and the NuGet one once a
+`NUGET_API_KEY` is set, and creates the GitHub release. Unity users install a version by its tag.

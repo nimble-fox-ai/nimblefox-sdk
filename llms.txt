@@ -1,6 +1,6 @@
 # Nimble Fox SDK
 
-> The Nimble Fox SDK lets games use the Nimble Fox platform (nimblefox.ai): real-time multiplayer with no server code, hosted leaderboards, cloud saves, players and achievements, and in-game purchases. It ships as the npm package @nimblefox/sdk (JavaScript and TypeScript, plus drop-in ES module files for games without a bundler), the NuGet package NimbleFox.Multiplayer (C#), Unity packages and a Godot addon. Games run on Nimble Fox in a sandboxed frame that reaches only their own files; the SDK talks to the page around the game. Publish with `npx nimblefox deploy`.
+> The Nimble Fox SDK lets games use the Nimble Fox platform (nimblefox.ai): real-time multiplayer with no server code, hosted leaderboards, cloud saves, players and achievements, and in-game purchases. It ships as the npm package @nimblefox/sdk (JavaScript and TypeScript, plus drop-in ES module files for games without a bundler), the .NET package NimbleFox.Multiplayer (C#, a .nupkg on each GitHub release), Unity packages and a Godot addon. Games run on Nimble Fox in a sandboxed frame that reaches only their own files; the SDK talks to the page around the game. Publish with `npx nimblefox deploy`.
 
 HTML5 games (any engine that exports to the web) get multiplayer, leaderboards, saves and the ready signal. Any other engine that exports to the web gets them through the engine bridge (docs/engines.md); Unreal isn't supported (it has no web export), nor is pygbag. Godot 4.4+ web exports (threads off) get the same through the Godot addon (packages/godot/addons/nimblefox), which carries the JS SDK and calls it through JavaScriptBridge. Unity WebGL uploads get multiplayer (com.nimblefox.multiplayer), in-game purchases (com.nimblefox.purchasing), PlayerPrefs saves and the ready signal; leaderboards, player services and NimbleFoxSaves (com.nimblefox.platform) work once Nimble Fox's next release lets Unity builds use them. Native desktop builds and DRM are coming. Player services and in-game purchases are in preview. To convert an existing game, follow docs/porting.md step by step.
 
@@ -22,7 +22,7 @@ HTML5 games (any engine that exports to the web) get multiplayer, leaderboards, 
 
 - [Unity](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/unity.md): the Unity packages and publishing Unity WebGL builds
 - [Godot](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/godot.md): the Godot addon for web exports, its calls and saves
-- [C#](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/csharp.md): the NimbleFox.Multiplayer NuGet package
+- [C#](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/docs/csharp.md): the NimbleFox.Multiplayer .NET package (a .nupkg on each GitHub release)
 - [@nimblefox/sdk](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/packages/js/README.md): npm package entry points and examples
 - [JSON Schemas](https://github.com/nimble-fox-ai/nimblefox-sdk/blob/main/schemas/README.md): schemas for nimblefox.json, multiplayer.json and nimblefox-store.json
 - [Examples](https://github.com/nimble-fox-ai/nimblefox-sdk/tree/main/examples): small complete games (leaderboard and saves, multiplayer quickstart, turn-based cards, Godot quickstart)

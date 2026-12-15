@@ -43,7 +43,7 @@ already served to games.
   saves and achievements (`player`, `saves`, `data`, `achievements`), leaderboards (`leaderboards`), the store
   (`store`) and the ready signal (`loaded`), and drop-in browser files (`nimblefox.js`, `nimble-multiplayer.js`,
   `nimble-player.js`) for games without a bundler.
-- `NimbleFox.Multiplayer` on NuGet: the multiplayer core in C#.
+- `NimbleFox.Multiplayer`, the multiplayer core in C#, as a `.nupkg` on the GitHub release.
 - The Unity packages `com.nimblefox.multiplayer` and `com.nimblefox.purchasing`.
 - Shared protocol test vectors, JSON schemas for the game's manifest files, examples and guides, including a guide
   to converting an existing game.
