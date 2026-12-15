@@ -92,9 +92,9 @@ npx nimblefox deploy   # upload, release and print the play link
 | Ready signal | Yes | Yes | Yes | Coming |
 | Multiplayer | Yes | Yes | Yes | Coming |
 | In-game purchases | Preview, on request | Preview, on request | Preview, on request | Coming |
-| Leaderboards | Yes | Yes | Coming | Coming |
+| Leaderboards | Yes | Yes | Yes | Coming |
 | Saves | Yes | Yes | Yes (PlayerPrefs); `NimbleFoxSaves` coming | Coming |
-| Players, cloud data, achievements | Preview | Preview | Coming | Coming |
+| Players, cloud data, achievements | Yes | Yes | Yes | Coming |
 | DRM | Coming | Coming | Coming | Coming |
 
 - **HTML5** means any game that runs in a browser from an `index.html`: plain JavaScript, Phaser, Three.js, PixiJS,
@@ -104,11 +104,11 @@ npx nimblefox deploy   # upload, release and print the play link
 - **Godot** 4.4+ web exports with threads off use the [addon](docs/godot.md): it carries this SDK and calls it
   through `JavaScriptBridge`, so a Godot game gets everything an HTML5 game gets.
 - **Unreal Engine** isn't supported: it has no web export.
-- **Unity WebGL uploads** get multiplayer, the store, saves through `PlayerPrefs` and the ready signal today.
-  Leaderboards, player services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release
-  lets Unity builds use them; until then their calls answer `NO_ANSWER`.
-- **Player services** (sign-in, per-player cloud data, achievements) are in preview. Outside a page that serves
-  them, the module falls back to local stand-ins, so your game still works.
+- **Unity WebGL uploads** get multiplayer, the store, saves through `PlayerPrefs`, the ready signal, and
+  leaderboards, the player, per-player data and achievements through `com.nimblefox.platform`. Its `NimbleFoxSaves`
+  is coming: Nimble Fox doesn't keep it for Unity builds yet.
+- **Player services** (sign-in, per-player cloud data, achievements) are on for every game that declares them.
+  Outside a page that serves them, the module falls back to local stand-ins, so your game still works.
 - **In-game purchases** are in preview. Nimble Fox sets up the store for a game on request. Everywhere else every
   store call is refused with `unavailable`.
 

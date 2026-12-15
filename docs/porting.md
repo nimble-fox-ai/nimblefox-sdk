@@ -25,9 +25,9 @@ Pick the target:
   [Godot addon](godot.md). It gets everything an HTML5 game gets. Godot's `user://` files don't last on Nimble Fox:
   move saves to `NimbleFox.saves_load()` and `saves_save()`.
 - **A Unity game**: target a Unity WebGL build. Today it gets multiplayer (`com.nimblefox.multiplayer`), in-game
-  purchases (`com.nimblefox.purchasing`), saves through `PlayerPrefs` and the ready signal. Leaderboards, player
-  services and `NimbleFoxSaves` (`com.nimblefox.platform`) work once Nimble Fox's next release lets Unity builds use
-  them: put them behind the platform interface of step 4 now, and catch their errors.
+  purchases (`com.nimblefox.purchasing`), saves through `PlayerPrefs`, the ready signal, and leaderboards, player
+  services and achievements (`com.nimblefox.platform`): put them behind the platform interface of step 4, and catch
+  their errors. `NimbleFoxSaves` is coming; keep saves in `PlayerPrefs`.
 - **A native-only game** (C++ engines, desktop-only builds): native desktop builds are coming to Nimble Fox but
   aren't available yet. If the engine can export to the web, use that.
 
@@ -82,15 +82,15 @@ Nimble Fox build.
 | Persistent world servers | [Persistent servers](multiplayer.md#persistent-servers) in `multiplayer.json` |
 | Leaderboards (Steam, EOS, PlayFab, Firebase, your API) | [`leaderboards.submit` and `leaderboards.get`](leaderboards.md), boards in `nimblefox.json` |
 | Leaderboard details (ghost data, extra fields) | `meta`, a JSON object of at most 1,024 bytes |
-| Achievements (Steam, EOS, PlayFab) | [`achievements.unlock` and `achievements.progress`](players-and-achievements.md), declared in `nimblefox.json` (preview) |
+| Achievements (Steam, EOS, PlayFab) | [`achievements.unlock` and `achievements.progress`](players-and-achievements.md), declared in `nimblefox.json` |
 | Stats that unlock achievements | `achievements.progress(id, value)` with a `goal` |
-| Stats kept for the player | `data.set` / `data.get` (preview), or the save |
+| Stats kept for the player | `data.set` / `data.get`, or the save |
 | Cloud saves (Steam Cloud, EOS storage, PlayFab, Firebase) | [`saves.load` and `saves.save`](saves.md) |
 | `localStorage` | Usually nothing to change: it's kept as the save for games published with the CLI ([details](saves.md#localstorage)) |
 | IndexedDB, localForage, files | `saves`: IndexedDB isn't available in the frame |
 | Unity `PlayerPrefs` | Nothing to change: kept for signed-in players once the game calls `PlayerPrefs.Save()` |
-| User identity, display name | `player.get()` (preview) or `session.player` from `mp.init()`; names are generated, never usernames |
-| Login screens, OAuth, email sign-up | Remove. Use `player.signIn()` (preview) where you need a signed-in player |
+| User identity, display name | `player.get()` or `session.player` from `mp.init()`; names are generated, never usernames |
+| Login screens, OAuth, email sign-up | Remove. Use `player.signIn()` where you need a signed-in player |
 | In-app purchases (Steam microtransactions, Unity IAP, other stores) | [`store`](store.md) (preview, set up on request), or switch off |
 | Analytics, ads, crash reporting, remote config | Remove, or switch off in the Nimble Fox build: the sandbox blocks them. The owner sees plays and players in Nimble Fox's creator stats |
 | Scripts, fonts or assets from a CDN | Download into the build and load them by relative path |

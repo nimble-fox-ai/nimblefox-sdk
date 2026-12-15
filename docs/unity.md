@@ -17,7 +17,8 @@ They declare Unity 6000.0. The multiplayer and purchasing packages have been tes
 | Multiplayer | Yes: add `Assets/StreamingAssets/multiplayer.json` ([below](#multiplayer)) |
 | In-game purchases | Preview: Nimble Fox sets up the store for a game on request |
 | Saves | Yes: `PlayerPrefs` for signed-in players ([below](#saves)) |
-| Leaderboards, player, data, achievements, `NimbleFoxSaves` | `com.nimblefox.platform`: coming with Nimble Fox's next release, which lets Unity builds use them. Until then calls answer `NO_ANSWER` on Nimble Fox |
+| Leaderboards, player, data, achievements | Yes: `com.nimblefox.platform` ([below](#player-leaderboards-and-achievements)) |
+| `NimbleFoxSaves` | Coming: Nimble Fox doesn't keep it for Unity builds yet |
 | Native desktop builds and DRM | Coming |
 
 In the Editor, every package plays alone: `Mp.InitAsync()` answers that online play isn't available, the platform
@@ -159,15 +160,15 @@ game calls `PlayerPrefs.Save()`. For a guest they last only while the game is op
 `localStorage` doesn't last.
 
 `NimbleFoxSaves` in `com.nimblefox.platform` keeps one JSON save that also lasts for guests, on their device, and
-is shared with the game's other builds on Nimble Fox. It works once Nimble Fox's next release lets Unity builds use
-it.
+is shared with the game's other builds on Nimble Fox. It's coming: Nimble Fox doesn't keep it for Unity builds yet,
+so use `PlayerPrefs` for now.
 
 ## Player, leaderboards and achievements
 
 `com.nimblefox.platform` gives a Unity game the player, per-game data, achievements and leaderboards. Declare boards
 and achievements in `Assets/StreamingAssets/nimblefox.json`, as an HTML5 game does in its `nimblefox.json`
-([Leaderboards](leaderboards.md), [Players and achievements](players-and-achievements.md)). These work once Nimble
-Fox's next release lets Unity builds use them; until then their calls answer `NO_ANSWER` on Nimble Fox.
+([Leaderboards](leaderboards.md), [Players and achievements](players-and-achievements.md)). Off Nimble Fox, such
+as in the Editor, their calls answer `UNAVAILABLE` or `NO_ANSWER`.
 
 ```csharp
 using NimbleFox.Platform;
@@ -182,7 +183,7 @@ try
 }
 catch (NimbleFoxException e) when (e.Code == "UNAVAILABLE" || e.Code == "NO_ANSWER")
 {
-    // Not on Nimble Fox, or not yet for Unity builds: play on.
+    // Not on Nimble Fox: play on.
 }
 ```
 
