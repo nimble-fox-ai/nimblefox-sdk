@@ -15,7 +15,7 @@ the WebGL bridge that connects it to the page:
 https://github.com/nimble-fox-ai/nimblefox-sdk.git?path=packages/unity/com.nimblefox.multiplayer#v2.1.0
 ```
 
-Use this NuGet package to share game logic with other .NET code, to write tests, or to connect the core to another
+Use this package, from the `.nupkg` on each GitHub release, to share game logic with other .NET code, to write tests, or to connect the core to another
 host through `IMpPort`.
 
 ## Example

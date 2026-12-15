@@ -37,10 +37,11 @@ Get the file from `node_modules/@nimblefox/sdk/dist/`, or download it from
 `https://cdn.jsdelivr.net/npm/@nimblefox/sdk@2/dist/nimblefox.js`. Ship the file inside your build: a game on
 Nimble Fox can load only its own files, so a `<script>` that points at a CDN works locally but not once published.
 
-**NuGet**, for the C# multiplayer core (.NET Standard 2.1):
+**C#**, for the multiplayer core outside Unity (.NET Standard 2.1). Download `NimbleFox.Multiplayer.<version>.nupkg` from the [GitHub release](https://github.com/nimble-fox-ai/nimblefox-sdk/releases)
+into a folder named `packages`, then add it from there (it isn't on nuget.org yet):
 
 ```sh
-dotnet add package NimbleFox.Multiplayer
+dotnet add package NimbleFox.Multiplayer --source ./packages
 ```
 
 **Unity** (Package Manager, *Add package from git URL*):
@@ -134,7 +135,7 @@ add the ready signal, then test and deploy. It ends with a checklist.
 | Path | What it is |
 | --- | --- |
 | `packages/js` | `@nimblefox/sdk` on npm: TypeScript sources, tests and the build that makes `dist/` |
-| `packages/csharp` | `NimbleFox.Multiplayer` on NuGet: the C# multiplayer core and its tests |
+| `packages/csharp` | `NimbleFox.Multiplayer`: the C# multiplayer core and its tests |
 | `packages/unity/com.nimblefox.multiplayer` | Unity package: the C# core, the WebGL bridge, `NetTransform` and a sample |
 | `packages/unity/com.nimblefox.purchasing` | Unity package: in-game purchases for Unity WebGL |
 | `packages/unity/com.nimblefox.platform` | Unity package: player, saves, data, achievements and leaderboards for Unity WebGL |

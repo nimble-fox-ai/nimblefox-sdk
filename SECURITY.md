@@ -13,7 +13,7 @@ it.
 
 ## Scope
 
-This repository, its published packages (`@nimblefox/sdk` on npm, `NimbleFox.Multiplayer` on NuGet and the Unity
+This repository, its published packages (`@nimblefox/sdk` on npm, the `NimbleFox.Multiplayer` .NET package and the Unity
 packages) and the Nimble Fox service they talk to at https://nimblefox.ai are all in scope. Fixes go into the newest
 release, so please check that the problem still happens with it.
 
