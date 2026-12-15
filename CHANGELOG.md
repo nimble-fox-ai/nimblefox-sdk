@@ -6,6 +6,12 @@ All notable changes to the Nimble Fox SDK are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Player services (the player, per-player data, achievements) are on for every game on Nimble Fox that declares
+  them, no longer a preview, and Unity WebGL builds get them and leaderboards through `com.nimblefox.platform`.
+  `NimbleFoxSaves` for Unity is still coming.
+
 ## [2.1.0] - 2026-12-15
 
 Every engine that builds for the web uses the same SDK: Godot gets an addon, Unity a platform package, and both
